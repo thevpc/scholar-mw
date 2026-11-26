@@ -13,7 +13,22 @@ public class NTxHwS11Solver extends NTxHwComplexNTxSolver {
 
     protected Complex evalComplex(MomStructure str) {
         Complex zin = str.inputImpedance().evalComplex();
-        Complex s11 = str.sparameters().evalComplex();
+        Complex s11;
+        if (str.getProjectType() == net.thevpc.scholar.hadruwaves.mom.ProjectType.PLANAR_STRUCTURE) {
+            // single planar port: S11 = (Zin - Z0)/(Zin + Z0), the same formula as sparameters(), which
+            // would solve the whole system a second time (the cache is disabled in this plan)
+            Complex z0 = Complex.of(50);
+            if (str.getSources() instanceof net.thevpc.scholar.hadruwaves.mom.sources.PlanarSources) {
+                net.thevpc.scholar.hadruwaves.mom.sources.PlanarSource[] ps =
+                        ((net.thevpc.scholar.hadruwaves.mom.sources.PlanarSources) str.getSources()).getPlanarSources();
+                if (ps != null && ps.length > 0 && ps[0].getCharacteristicImpedance() != null) {
+                    z0 = ps[0].getCharacteristicImpedance();
+                }
+            }
+            s11 = zin.minus(z0).div(zin.plus(z0));
+        } else {
+            s11 = str.sparameters().evalComplex();
+        }
         net.thevpc.scholar.hadrumaths.symbolic.DoubleToVector[] tfs = str.testFunctions().toArray();
         net.thevpc.scholar.hadrumaths.ComplexMatrix matB = str.matrixB().evalMatrix();
         int bNonZero = 0;
