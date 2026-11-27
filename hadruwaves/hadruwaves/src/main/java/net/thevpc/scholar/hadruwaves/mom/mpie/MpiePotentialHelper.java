@@ -8,8 +8,9 @@ import net.thevpc.scholar.hadrumaths.geom.HTriangle;
  * Evaluates scalar and vector potential interactions between two planar triangles
  * in the Spatial-Domain Mixed Potential Integral Equation (MPIE).
  *
- * <p>Uses closed-form Wilton singularity extraction for self and near triangle pairs,
- * and high-order Gaussian quadrature for the smooth remainder and far pairs.</p>
+ * <p>Uses closed-form Wilton singularity extraction for self and near triangle pairs
+ * (outer integral on the 4 midpoint sub-triangles of the observation triangle),
+ * and Gaussian quadrature for the smooth remainder and far pairs.</p>
  */
 public final class MpiePotentialHelper {
 
@@ -54,6 +55,40 @@ public final class MpiePotentialHelper {
             25.0 / 48.0,
             25.0 / 48.0
     };
+
+    /**
+     * Outer (observation) rule for near pairs: the 7-point rule on each of the 4 midpoint
+     * sub-triangles (28 points, barycentric coordinates of the parent, weights summing to 1).
+     * The inner integral of a neighbouring small or sliver triangle peaks sharply near the shared
+     * edge/vertex; 7 points over the whole outer triangle under-resolve it and make the matrix
+     * mesh-dependent (Sheen patch: feed eps_eff 1.77-1.85 at 0.8 mm instead of 1.91). One level
+     * is converged (a second changes eps_eff by under 0.2%).
+     */
+    static final double[][] NEAR_OUTER_POINTS;
+    static final double[] NEAR_OUTER_WEIGHTS;
+
+    static {
+        double[][] corners = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        double[] m01 = {0.5, 0.5, 0}, m12 = {0, 0.5, 0.5}, m20 = {0.5, 0, 0.5};
+        double[][][] subs = {
+                {corners[0], m01, m20},
+                {m01, corners[1], m12},
+                {m20, m12, corners[2]},
+                {m01, m12, m20}
+        };
+        int n = GAUSS_7_POINTS.length;
+        NEAR_OUTER_POINTS = new double[subs.length * n][3];
+        NEAR_OUTER_WEIGHTS = new double[subs.length * n];
+        for (int s = 0; s < subs.length; s++) {
+            for (int i = 0; i < n; i++) {
+                double[] q = NEAR_OUTER_POINTS[s * n + i];
+                for (int c = 0; c < 3; c++) {
+                    q[c] = GAUSS_7_POINTS[i][0] * subs[s][0][c] + GAUSS_7_POINTS[i][1] * subs[s][1][c] + GAUSS_7_POINTS[i][2] * subs[s][2][c];
+                }
+                NEAR_OUTER_WEIGHTS[s * n + i] = GAUSS_7_WEIGHTS[i] / subs.length;
+            }
+        }
+    }
 
     public static class InteractionResult {
         public final Complex scalarIntegral;
@@ -116,10 +151,10 @@ public final class MpiePotentialHelper {
         Complex totalPhi = Complex.ZERO;
         Complex totalA = Complex.ZERO;
         if (isNear) {
-            for (int i = 0; i < GAUSS_7_POINTS.length; i++) {
-                double wa = GAUSS_7_WEIGHTS[i];
-                double rx = GAUSS_7_POINTS[i][0] * ta.p1().x + GAUSS_7_POINTS[i][1] * ta.p2().x + GAUSS_7_POINTS[i][2] * ta.p3().x;
-                double ry = GAUSS_7_POINTS[i][0] * ta.p1().y + GAUSS_7_POINTS[i][1] * ta.p2().y + GAUSS_7_POINTS[i][2] * ta.p3().y;
+            for (int i = 0; i < NEAR_OUTER_POINTS.length; i++) {
+                double wa = NEAR_OUTER_WEIGHTS[i];
+                double rx = NEAR_OUTER_POINTS[i][0] * ta.p1().x + NEAR_OUTER_POINTS[i][1] * ta.p2().x + NEAR_OUTER_POINTS[i][2] * ta.p3().x;
+                double ry = NEAR_OUTER_POINTS[i][0] * ta.p1().y + NEAR_OUTER_POINTS[i][1] * ta.p2().y + NEAR_OUTER_POINTS[i][2] * ta.p3().y;
                 double singPhi = WiltonPotentialIntegrals.integrateScalarPotential(rx, ry, tb);
                 double[] singA = WiltonPotentialIntegrals.integrateLinearPotential(rx, ry, vb.x, vb.y, tb);
                 Complex smoothPhi = Complex.ZERO;
@@ -235,11 +270,11 @@ public final class MpiePotentialHelper {
         Complex totalPhi = Complex.ZERO;
         Complex totalA = Complex.ZERO;
 
-        // Outer integral over Ta using 7-point Gauss quadrature
-        for (int i = 0; i < GAUSS_7_POINTS.length; i++) {
-            double wa = GAUSS_7_WEIGHTS[i];
-            double rx = GAUSS_7_POINTS[i][0] * ta.p1().x + GAUSS_7_POINTS[i][1] * ta.p2().x + GAUSS_7_POINTS[i][2] * ta.p3().x;
-            double ry = GAUSS_7_POINTS[i][0] * ta.p1().y + GAUSS_7_POINTS[i][1] * ta.p2().y + GAUSS_7_POINTS[i][2] * ta.p3().y;
+        // Outer integral over Ta: 7-point rule on its 4 midpoint sub-triangles (see NEAR_OUTER_POINTS)
+        for (int i = 0; i < NEAR_OUTER_POINTS.length; i++) {
+            double wa = NEAR_OUTER_WEIGHTS[i];
+            double rx = NEAR_OUTER_POINTS[i][0] * ta.p1().x + NEAR_OUTER_POINTS[i][1] * ta.p2().x + NEAR_OUTER_POINTS[i][2] * ta.p3().x;
+            double ry = NEAR_OUTER_POINTS[i][0] * ta.p1().y + NEAR_OUTER_POINTS[i][1] * ta.p2().y + NEAR_OUTER_POINTS[i][2] * ta.p3().y;
 
             // 1. Singular 1/R part via Wilton closed-form integrals
             double singPhi = WiltonPotentialIntegrals.integrateScalarPotential(rx, ry, tb);
