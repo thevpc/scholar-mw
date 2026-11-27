@@ -175,8 +175,9 @@ public class NTxDockerProvisioner {
         }
         // every solver container is capped, swap included: a solver that needs more is
         // killed (exit 137) instead of taking the machine down
-        args.add("--memory=" + solverMemoryLimit());
-        args.add("--memory-swap=" + solverMemoryLimit());
+        String memory = memoryLimit(cost);
+        args.add("--memory=" + memory);
+        args.add("--memory-swap=" + memory);
         args.add("-v");
         args.add(hostWorkDir.toAbsolute().toString() + ":" + containerWorkDir);
         args.add("-w");
@@ -198,27 +199,78 @@ public class NTxDockerProvisioner {
                 .directory(hostWorkDir)
                 .failFast(false);
         if (cidFile == null) {
-            return logMemoryKill(exec.run().exitCode(), rendererContext, logPrefix);
+            return logMemoryKill(exec.run().exitCode(), memory, rendererContext, logPrefix);
         }
         PeakMemoryPoller poller = new PeakMemoryPoller(cidFile, cost);
         poller.start();
         try {
-            return logMemoryKill(exec.run().exitCode(), rendererContext, logPrefix);
+            return logMemoryKill(exec.run().exitCode(), memory, rendererContext, logPrefix);
         } finally {
             poller.stopPolling();
         }
     }
 
-    /** Docker memory limit of every solver container; NTX_SOLVER_MEMORY overrides the 20g default. */
+    /**
+     * Machine-wide default memory limit of the solver containers: NTX_SOLVER_MEMORY, else 20g.
+     * A solver's own {@code memory:} option overrides it for that solver.
+     */
     public static String solverMemoryLimit() {
         String v = System.getenv("NTX_SOLVER_MEMORY");
         return v == null || v.trim().isEmpty() ? "20g" : v.trim();
     }
 
-    private static int logMemoryKill(int code, NTxRendererContext rendererContext, String logPrefix) {
+    /** The limit of the solve open on this thread: its own {@code memory:}, else the default. */
+    public static String memoryLimit(NTxSolverCost cost) {
+        String own = cost == null ? null : cost.memoryLimit();
+        return own != null ? own : solverMemoryLimit();
+    }
+
+    private static final java.util.regex.Pattern MEMORY = java.util.regex.Pattern.compile(
+            "(\\d+(?:\\.\\d+)?)\\s*([kmgt])(?:i?b)?");
+
+    /**
+     * Reads a solver's {@code memory:} option ({@code "24g"}, {@code "24GB"}, {@code "1.5g"},
+     * {@code "512m"}; binary units, as Docker reads them) into Docker's syntax, whole units
+     * only ({@code 1.5g} becomes {@code 1536m}). Null for a null or blank value.
+     *
+     * @throws IllegalArgumentException when the text is not a positive size
+     */
+    public static String parseMemoryLimit(String solverName, String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        String t = text.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.startsWith("\"") && t.endsWith("\"") && t.length() >= 2) {
+            t = t.substring(1, t.length() - 1).trim();
+        }
+        java.util.regex.Matcher m = MEMORY.matcher(t);
+        if (!m.matches()) {
+            throw new IllegalArgumentException(solverName + ": 'memory' expects a size with a unit (k, m, g or t), such as 24g, 24GB or 512m, got '" + text + "'");
+        }
+        String units = "bkmgt";
+        int u = units.indexOf(m.group(2).charAt(0));
+        java.math.BigDecimal n = new java.math.BigDecimal(m.group(1));
+        // a fractional size moves down a unit until it is whole (Docker takes integers)
+        while (u > 0 && n.stripTrailingZeros().scale() > 0) {
+            n = n.multiply(java.math.BigDecimal.valueOf(1024));
+            u--;
+        }
+        java.math.BigInteger whole = n.setScale(0, java.math.RoundingMode.CEILING).toBigInteger();
+        if (whole.signum() <= 0) {
+            throw new IllegalArgumentException(solverName + ": 'memory' must be positive, got '" + text + "'");
+        }
+        if (u == 4) {
+            // Docker has no t suffix
+            whole = whole.multiply(java.math.BigInteger.valueOf(1024));
+            u = 3;
+        }
+        return whole + String.valueOf(units.charAt(u));
+    }
+
+    private static int logMemoryKill(int code, String memory, NTxRendererContext rendererContext, String logPrefix) {
         if (code == 137 && rendererContext != null) {
-            rendererContext.log(NMsg.ofC("[%s] solver container killed (exit 137): most likely it exceeded the %s memory limit",
-                    logPrefix, solverMemoryLimit()).asError());
+            rendererContext.log(NMsg.ofC("[%s] solver container killed (exit 137): most likely it exceeded the %s memory limit"
+                    + " (raise it with the solver's memory: option)", logPrefix, memory).asError());
         }
         return code;
     }

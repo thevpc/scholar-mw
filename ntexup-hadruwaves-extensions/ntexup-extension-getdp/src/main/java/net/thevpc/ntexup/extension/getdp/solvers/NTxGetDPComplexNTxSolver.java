@@ -70,8 +70,9 @@ public abstract class NTxGetDPComplexNTxSolver extends NTxSolverRunImpl {
 
     @Override
     public List<NTxSimulationResult> execute() {
-        NTxSolverCost.begin(plan().name()); // published with the metrics
         GetDPStrNTxSimulationPlan plan = (GetDPStrNTxSimulationPlan) plan();
+        NTxSolverCost.begin(plan().name()) // published with the metrics
+                .memoryLimit(plan.modelInfo == null ? null : plan.modelInfo.memory);
         plan.ensureFemSolved();
 
         NTxChronometer chronometer = NTxChronometer.of();

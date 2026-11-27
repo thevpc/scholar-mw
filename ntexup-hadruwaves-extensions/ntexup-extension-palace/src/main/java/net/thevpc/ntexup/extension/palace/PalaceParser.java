@@ -1,5 +1,6 @@
 package net.thevpc.ntexup.extension.palace;
 
+import net.thevpc.ntexup.extension.mwsimulator.NTxDockerProvisioner;
 import net.thevpc.ntexup.api.document.node.NTxNode;
 import net.thevpc.ntexup.api.eval.NTxFunctionArg;
 import net.thevpc.ntexup.api.eval.NTxFunctionCallContext;
@@ -30,6 +31,9 @@ import java.util.Objects;
  * </pre>
  * The ground box must be tagged @(infinite): the wave port is a face of the domain, which the
  * substrate and ground must cross. A finite board is refused, not substituted.
+ * <p>
+ * {@code memory:"24g"} caps this solver's containers (gmsh and Palace) instead of the machine
+ * default (NTX_SOLVER_MEMORY, else 20g); the other Docker solvers take the same option.
  */
 public class PalaceParser {
 
@@ -45,6 +49,10 @@ public class PalaceParser {
             String key = NTxUtils.uid(p.key().asStringValue().orElse(""));
             NElement v = context.evalExpression(p.value()).orElse(p.value());
             switch (key) {
+                case "memory": {
+                    info.memory = NTxDockerProvisioner.parseMemoryLimit("Palace", v.asStringValue().orElse(v.toString()));
+                    break;
+                }
                 case "freq":
                 case "frequency": {
                     NOptional<Double> d = v.asNumber().flatMap(NTxNumberUtils::toHertz);

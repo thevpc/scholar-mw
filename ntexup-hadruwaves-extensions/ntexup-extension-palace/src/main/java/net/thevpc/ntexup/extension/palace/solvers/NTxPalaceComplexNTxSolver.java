@@ -75,8 +75,9 @@ public abstract class NTxPalaceComplexNTxSolver extends NTxSolverRunImpl {
 
     @Override
     public List<NTxSimulationResult> execute() {
-        NTxSolverCost.begin(plan().name()); // published with the metrics
         PalaceStrNTxSimulationPlan plan = (PalaceStrNTxSimulationPlan) plan();
+        NTxSolverCost.begin(plan().name()) // published with the metrics
+                .memoryLimit(plan.modelInfo == null ? null : plan.modelInfo.memory);
         plan.ensureSolved();
 
         NTxChronometer chronometer = NTxChronometer.of();

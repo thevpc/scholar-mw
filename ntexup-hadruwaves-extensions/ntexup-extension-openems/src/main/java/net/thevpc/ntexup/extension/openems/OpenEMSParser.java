@@ -1,5 +1,6 @@
 package net.thevpc.ntexup.extension.openems;
 
+import net.thevpc.ntexup.extension.mwsimulator.NTxDockerProvisioner;
 import net.thevpc.ntexup.api.document.node.NTxNode;
 import net.thevpc.ntexup.api.eval.NTxFunctionArg;
 import net.thevpc.ntexup.api.eval.NTxFunctionCallContext;
@@ -51,6 +52,8 @@ public class OpenEMSParser {
     }
 
     public static class OpenEMSModelInfo {
+        /** Container memory cap in Docker syntax (the memory: option), or null for the machine default. */
+        public String memory;
         public double frequency = 2.4e9;
         public double fc = 2.0e9;
         public double epsilonR = 4.4;
@@ -123,6 +126,10 @@ public class OpenEMSParser {
                 String key = NTxUtils.uid(p.key().asStringValue().orElse(""));
                 NElement pv = context.evalExpression(p.value()).orElse(p.value());
                 switch (key) {
+                    case "memory": {
+                        info.memory = NTxDockerProvisioner.parseMemoryLimit("OpenEMS", pv.asStringValue().orElse(pv.toString()));
+                        break;
+                    }
                     case "freq":
                     case "frequency": {
                         NOptional<Double> d = pv.asNumber().flatMap(NTxNumberUtils::toHertz);
