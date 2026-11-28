@@ -9,7 +9,7 @@ import net.thevpc.scholar.hadrumaths.geom.HTriangle;
  * in the Spatial-Domain Mixed Potential Integral Equation (MPIE).
  *
  * <p>Uses closed-form Wilton singularity extraction for self and near triangle pairs
- * (outer integral on the 4 midpoint sub-triangles of the observation triangle),
+ * (outer integral over the smaller triangle, split into midpoint sub-triangles),
  * and Gaussian quadrature for the smooth remainder and far pairs.</p>
  */
 public final class MpiePotentialHelper {
@@ -57,37 +57,84 @@ public final class MpiePotentialHelper {
     };
 
     /**
-     * Outer (observation) rule for near pairs: the 7-point rule on each of the 4 midpoint
-     * sub-triangles (28 points, barycentric coordinates of the parent, weights summing to 1).
-     * The inner integral of a neighbouring small or sliver triangle peaks sharply near the shared
+     * Outer (observation) rules for near pairs: the 7-point rule on the midpoint sub-triangles of the
+     * outer triangle (barycentric coordinates of the parent, weights summing to 1); one level (28 points)
+     * for distinct triangles, two levels (112 points) for a triangle with itself.
+     * <p>The inner potential of a neighbouring small or sliver triangle peaks sharply near the shared
      * edge/vertex; 7 points over the whole outer triangle under-resolve it and make the matrix
-     * mesh-dependent (Sheen patch: feed eps_eff 1.77-1.85 at 0.8 mm instead of 1.91). One level
-     * is converged (a second changes eps_eff by under 0.2%).
+     * mesh-dependent (Sheen patch: feed eps_eff 1.77-1.85 at 0.8 mm instead of 1.91). The pair integral
+     * is symmetric, so the smaller triangle is taken as the outer one: the closed-form inner integral then
+     * carries the larger triangle, and the outer points only have to resolve the small one.</p>
      */
     static final double[][] NEAR_OUTER_POINTS;
     static final double[] NEAR_OUTER_WEIGHTS;
+    static final double[][] SELF_OUTER_POINTS;
+    static final double[] SELF_OUTER_WEIGHTS;
 
     static {
-        double[][] corners = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-        double[] m01 = {0.5, 0.5, 0}, m12 = {0, 0.5, 0.5}, m20 = {0.5, 0, 0.5};
-        double[][][] subs = {
-                {corners[0], m01, m20},
-                {m01, corners[1], m12},
-                {m20, m12, corners[2]},
-                {m01, m12, m20}
-        };
+        java.util.List<double[][]> one = new java.util.ArrayList<>();
+        java.util.List<double[][]> two = new java.util.ArrayList<>();
+        double[][] parent = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+        for (double[][] t : split(parent)) {
+            one.add(t);
+            two.addAll(split(t));
+        }
+        Object[] r1 = outerRule(one), r2 = outerRule(two);
+        NEAR_OUTER_POINTS = (double[][]) r1[0];
+        NEAR_OUTER_WEIGHTS = (double[]) r1[1];
+        SELF_OUTER_POINTS = (double[][]) r2[0];
+        SELF_OUTER_WEIGHTS = (double[]) r2[1];
+    }
+
+    /** the 4 midpoint sub-triangles of a triangle given by the barycentric coordinates of its corners */
+    private static java.util.List<double[][]> split(double[][] t) {
+        double[] m01 = new double[3], m12 = new double[3], m20 = new double[3];
+        for (int c = 0; c < 3; c++) {
+            m01[c] = (t[0][c] + t[1][c]) / 2;
+            m12[c] = (t[1][c] + t[2][c]) / 2;
+            m20[c] = (t[2][c] + t[0][c]) / 2;
+        }
+        return java.util.Arrays.asList(
+                new double[][]{t[0], m01, m20},
+                new double[][]{m01, t[1], m12},
+                new double[][]{m20, m12, t[2]},
+                new double[][]{m01, m12, m20});
+    }
+
+    /** {points, weights}: the 7-point rule mapped onto each sub-triangle (all of equal area) */
+    private static Object[] outerRule(java.util.List<double[][]> subs) {
         int n = GAUSS_7_POINTS.length;
-        NEAR_OUTER_POINTS = new double[subs.length * n][3];
-        NEAR_OUTER_WEIGHTS = new double[subs.length * n];
-        for (int s = 0; s < subs.length; s++) {
+        double[][] pts = new double[subs.size() * n][3];
+        double[] ws = new double[subs.size() * n];
+        for (int s = 0; s < subs.size(); s++) {
+            double[][] sub = subs.get(s);
             for (int i = 0; i < n; i++) {
-                double[] q = NEAR_OUTER_POINTS[s * n + i];
                 for (int c = 0; c < 3; c++) {
-                    q[c] = GAUSS_7_POINTS[i][0] * subs[s][0][c] + GAUSS_7_POINTS[i][1] * subs[s][1][c] + GAUSS_7_POINTS[i][2] * subs[s][2][c];
+                    pts[s * n + i][c] = GAUSS_7_POINTS[i][0] * sub[0][c] + GAUSS_7_POINTS[i][1] * sub[1][c] + GAUSS_7_POINTS[i][2] * sub[2][c];
                 }
-                NEAR_OUTER_WEIGHTS[s * n + i] = GAUSS_7_WEIGHTS[i] / subs.length;
+                ws[s * n + i] = GAUSS_7_WEIGHTS[i] / subs.size();
             }
         }
+        return new Object[]{pts, ws};
+    }
+
+    /** same three vertices, in any order (each RWG keeps its own copies of its triangles) */
+    static boolean sameTriangle(HTriangle a, HTriangle b) {
+        double tol = 1e-9 * a.longestEdge();
+        HPoint[] pa = {a.p1(), a.p2(), a.p3()}, pb = {b.p1(), b.p2(), b.p3()};
+        for (HPoint p : pa) {
+            boolean found = false;
+            for (HPoint q : pb) {
+                if (Math.abs(p.x - q.x) <= tol && Math.abs(p.y - q.y) <= tol) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static class InteractionResult {
@@ -151,10 +198,24 @@ public final class MpiePotentialHelper {
         Complex totalPhi = Complex.ZERO;
         Complex totalA = Complex.ZERO;
         if (isNear) {
-            for (int i = 0; i < NEAR_OUTER_POINTS.length; i++) {
-                double wa = NEAR_OUTER_WEIGHTS[i];
-                double rx = NEAR_OUTER_POINTS[i][0] * ta.p1().x + NEAR_OUTER_POINTS[i][1] * ta.p2().x + NEAR_OUTER_POINTS[i][2] * ta.p3().x;
-                double ry = NEAR_OUTER_POINTS[i][0] * ta.p1().y + NEAR_OUTER_POINTS[i][1] * ta.p2().y + NEAR_OUTER_POINTS[i][2] * ta.p3().y;
+            if (areaB < areaA) { // symmetric pair integral: the smaller triangle is the outer one
+                HTriangle t = ta;
+                ta = tb;
+                tb = t;
+                HPoint v = va;
+                va = vb;
+                vb = v;
+                double ar = areaA;
+                areaA = areaB;
+                areaB = ar;
+            }
+            boolean self = sameTriangle(ta, tb);
+            double[][] op = self ? SELF_OUTER_POINTS : NEAR_OUTER_POINTS;
+            double[] ow = self ? SELF_OUTER_WEIGHTS : NEAR_OUTER_WEIGHTS;
+            for (int i = 0; i < op.length; i++) {
+                double wa = ow[i];
+                double rx = op[i][0] * ta.p1().x + op[i][1] * ta.p2().x + op[i][2] * ta.p3().x;
+                double ry = op[i][0] * ta.p1().y + op[i][1] * ta.p2().y + op[i][2] * ta.p3().y;
                 double singPhi = WiltonPotentialIntegrals.integrateScalarPotential(rx, ry, tb);
                 double[] singA = WiltonPotentialIntegrals.integrateLinearPotential(rx, ry, vb.x, vb.y, tb);
                 Complex smoothPhi = Complex.ZERO;
@@ -270,11 +331,25 @@ public final class MpiePotentialHelper {
         Complex totalPhi = Complex.ZERO;
         Complex totalA = Complex.ZERO;
 
-        // Outer integral over Ta: 7-point rule on its 4 midpoint sub-triangles (see NEAR_OUTER_POINTS)
-        for (int i = 0; i < NEAR_OUTER_POINTS.length; i++) {
-            double wa = NEAR_OUTER_WEIGHTS[i];
-            double rx = NEAR_OUTER_POINTS[i][0] * ta.p1().x + NEAR_OUTER_POINTS[i][1] * ta.p2().x + NEAR_OUTER_POINTS[i][2] * ta.p3().x;
-            double ry = NEAR_OUTER_POINTS[i][0] * ta.p1().y + NEAR_OUTER_POINTS[i][1] * ta.p2().y + NEAR_OUTER_POINTS[i][2] * ta.p3().y;
+        if (areaB < areaA) { // symmetric pair integral: the smaller triangle is the outer one
+            HTriangle t = ta;
+            ta = tb;
+            tb = t;
+            HPoint v = va;
+            va = vb;
+            vb = v;
+            double ar = areaA;
+            areaA = areaB;
+            areaB = ar;
+        }
+        boolean self = sameTriangle(ta, tb);
+        double[][] op = self ? SELF_OUTER_POINTS : NEAR_OUTER_POINTS;
+        double[] ow = self ? SELF_OUTER_WEIGHTS : NEAR_OUTER_WEIGHTS;
+        // Outer integral over Ta: 7-point rule on its midpoint sub-triangles (see NEAR_OUTER_POINTS)
+        for (int i = 0; i < op.length; i++) {
+            double wa = ow[i];
+            double rx = op[i][0] * ta.p1().x + op[i][1] * ta.p2().x + op[i][2] * ta.p3().x;
+            double ry = op[i][0] * ta.p1().y + op[i][1] * ta.p2().y + op[i][2] * ta.p3().y;
 
             // 1. Singular 1/R part via Wilton closed-form integrals
             double singPhi = WiltonPotentialIntegrals.integrateScalarPotential(rx, ry, tb);

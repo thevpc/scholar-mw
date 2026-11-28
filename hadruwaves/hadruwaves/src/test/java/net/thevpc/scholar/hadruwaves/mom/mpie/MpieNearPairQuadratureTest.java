@@ -77,7 +77,7 @@ public class MpieNearPairQuadratureTest {
         return new MpiePotentialHelper.InteractionResult(Complex.of(sx * f), Complex.of(sa * f));
     }
 
-    private static void check(String name, HTriangle ta, HPoint va, HTriangle tb, HPoint vb, double tol) {
+    private static void check(String name, HTriangle ta, HPoint va, HTriangle tb, HPoint vb, double tolScalar, double tolVector) {
         double[] ref = reference(ta, va, tb, vb, 6);
         double[] old = reference(ta, va, tb, vb, 0);
         MpiePotentialHelper.InteractionResult got = MpiePotentialHelper.computeTriangleInteraction(ta, va, tb, vb, STATIC);
@@ -87,10 +87,17 @@ public class MpieNearPairQuadratureTest {
         double oA = Math.abs(old[1] / ref[1] - 1);
         System.out.printf("%-28s scalar err %.2e (single 7-pt %.2e)  vector err %.2e (single 7-pt %.2e)%n", name, ePhi, oPhi, eA, oA);
         assertEquals(0, got.scalarIntegral.getImag(), 1e-30);
-        assertTrue(ePhi < tol, name + ": scalar relative error " + ePhi);
-        assertTrue(eA < 2.5 * tol, name + ": vector relative error " + eA);
+        assertTrue(ePhi < tolScalar, name + ": scalar relative error " + ePhi);
+        assertTrue(eA < tolVector, name + ": vector relative error " + eA);
         // the single 7-point outer rule is the defect this guards against: require a clear gain over it
         assertTrue(ePhi < oPhi / 2.5 && eA < oA / 3, name + ": no gain over the single 7-point outer rule");
+        // the pair integral is symmetric: swapping the roles gives the same numbers (bit for bit when the
+        // areas differ, since the smaller triangle is the outer one either way; to quadrature accuracy for
+        // a triangle with itself, where the outer copy changes)
+        MpiePotentialHelper.InteractionResult sw = MpiePotentialHelper.computeTriangleInteraction(tb, vb, ta, va, STATIC);
+        double swTol = ta.area() == tb.area() ? 1e-4 : 1e-12;
+        assertEquals(got.scalarIntegral.getReal(), sw.scalarIntegral.getReal(), swTol * Math.abs(got.scalarIntegral.getReal()), name + ": swap");
+        assertEquals(got.vectorIntegral.getReal(), sw.vectorIntegral.getReal(), swTol * Math.abs(got.vectorIntegral.getReal()), name + ": swap");
     }
 
     @Test
@@ -98,8 +105,8 @@ public class MpieNearPairQuadratureTest {
         // 1 mm triangle sharing its bottom edge's left part with a 1 mm x 0.05 mm sliver below it
         HTriangle big = tri(0, 0, 1e-3, 0, 0.3e-3, 0.9e-3);
         HTriangle sliver = tri(0, 0, 0.5e-3, -0.05e-3, 1e-3, 0);
-        // 20:1 sliver, the worst case: 1.6% / 7.3% with the single rule, 0.6% / 1.7% with one split
-        check("big over sliver (edge)", big, big.p3(), sliver, sliver.p2(), 8e-3);
+        // 20:1 sliver, the worst case: 1.6% / 7.3% with the single rule; the sliver as outer, split once: 0.04% / 0.7%
+        check("big over sliver (edge)", big, big.p3(), sliver, sliver.p2(), 1e-3, 1e-2);
     }
 
     @Test
@@ -107,7 +114,7 @@ public class MpieNearPairQuadratureTest {
         // a 0.1 mm triangle touching the 1 mm triangle at one vertex only
         HTriangle big = tri(0, 0, 1e-3, 0, 0.4e-3, 0.8e-3);
         HTriangle small = tri(1e-3, 0, 1.05e-3, -0.09e-3, 1.1e-3, 0);
-        check("big next to small (vertex)", big, big.p1(), small, small.p2(), 1e-3);  // 0.36% / 0.98% -> 0.04% / 0.20%
+        check("big next to small (vertex)", big, big.p1(), small, small.p2(), 1e-4, 1e-3);  // 0.36% / 0.98% -> 0.002% / 0.03%
     }
 
     @Test
@@ -115,7 +122,21 @@ public class MpieNearPairQuadratureTest {
         // regular adjacent pair: both rules are accurate; guards against breaking the common case
         HTriangle a = tri(0, 0, 1e-3, 0, 0.5e-3, 0.866e-3);
         HTriangle b = tri(0, 0, 0.5e-3, -0.866e-3, 1e-3, 0);
-        check("equilateral neighbours", a, a.p3(), b, b.p2(), 1e-3); // 0.44% / 0.68% -> 0.07% / 0.08%
+        check("equilateral neighbours", a, a.p3(), b, b.p2(), 1e-3, 1.5e-3); // 0.44% / 0.68% -> 0.07% / 0.08%
+    }
+
+    @Test
+    public void selfTerms() {
+        // a triangle with itself, given as two distinct copies with other free vertices (as two RWGs hold it):
+        // 0.28% / 0.89% with the single rule -> 0.013% / 0.043% with the two-level self rule
+        HTriangle big = tri(0, 0, 1e-3, 0, 0.3e-3, 0.9e-3);
+        HTriangle bigCopy = tri(1e-3, 0, 0.3e-3, 0.9e-3, 0, 0);
+        check("self, regular", big, big.p3(), bigCopy, bigCopy.p1(), 1e-3, 2e-3);
+        HTriangle sliver = tri(0, 0, 0.5e-3, -0.05e-3, 1e-3, 0);
+        HTriangle sliverCopy = tri(0.5e-3, -0.05e-3, 1e-3, 0, 0, 0);
+        check("self, sliver", sliver, sliver.p2(), sliverCopy, sliverCopy.p3(), 1e-3, 2e-3);
+        assertTrue(MpiePotentialHelper.sameTriangle(big, bigCopy));
+        assertFalse(MpiePotentialHelper.sameTriangle(big, sliver));
     }
 
     @Test
