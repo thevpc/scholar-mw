@@ -1,0 +1,11 @@
+{
+  history : [
+    {
+      commit : "0c8bb20b52890cd6ed0ed814bbb90cf112575492" ,
+      groupId : "org.yaml" ,
+      artifactId : "snakeyaml" ,
+      version : "2.2" ,
+      timestamp : "2026-09-08T19:55:45.877Z"
+    }
+  ]
+}
