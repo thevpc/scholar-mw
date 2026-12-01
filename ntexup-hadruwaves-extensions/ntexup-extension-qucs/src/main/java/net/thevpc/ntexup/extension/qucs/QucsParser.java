@@ -1,5 +1,6 @@
 package net.thevpc.ntexup.extension.qucs;
 
+import net.thevpc.ntexup.extension.mwsimulator.NTxDockerProvisioner;
 import net.thevpc.ntexup.api.document.node.NTxNode;
 import net.thevpc.ntexup.api.eval.NTxFunctionArg;
 import net.thevpc.ntexup.api.eval.NTxFunctionCallContext;
@@ -52,6 +53,10 @@ public class QucsParser {
                 String key = NTxUtils.uid(p.key().asStringValue().orElse(""));
                 NElement pv = context.evalExpression(p.value()).orElse(p.value());
                 switch (key) {
+                    case "memory": {
+                        info.memory = NTxDockerProvisioner.parseMemoryLimit("Qucs", pv.asStringValue().orElse(pv.toString()));
+                        break;
+                    }
                     case "freq":
                     case "frequency": {
                         NOptional<Double> d = pv.asNumber().flatMap(NTxNumberUtils::toHertz);

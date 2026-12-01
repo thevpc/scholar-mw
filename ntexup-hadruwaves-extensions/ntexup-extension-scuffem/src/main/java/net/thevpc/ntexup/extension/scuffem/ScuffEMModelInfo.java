@@ -37,6 +37,9 @@ public class ScuffEMModelInfo {
         public double height() { return z2 - z1; }
     }
 
+    /** Container memory cap in Docker syntax (the memory: option), or null for the machine default. */
+    public String memory;
+
     public double frequency = 2.4e9;
     public double epsilonR = 4.4;
     public double lossTangent = 0.02;

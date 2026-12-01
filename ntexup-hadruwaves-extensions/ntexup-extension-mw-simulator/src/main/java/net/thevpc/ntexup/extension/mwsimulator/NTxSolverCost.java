@@ -20,6 +20,7 @@ public class NTxSolverCost {
     private final long startNanos = System.nanoTime();
     private volatile long endNanos;
     private volatile long peakBytes = -1;
+    private volatile String memoryLimit;
 
     public static NTxSolverCost begin(String planName) {
         NTxSolverCost c = new NTxSolverCost();
@@ -48,6 +49,19 @@ public class NTxSolverCost {
             }
         }
         return c;
+    }
+
+    /**
+     * The solver's own container memory cap (its {@code memory:} option, already in Docker
+     * syntax), or null to use the machine-wide default of {@link NTxDockerProvisioner}.
+     */
+    public NTxSolverCost memoryLimit(String dockerLimit) {
+        this.memoryLimit = dockerLimit;
+        return this;
+    }
+
+    public String memoryLimit() {
+        return memoryLimit;
     }
 
     public synchronized void recordPeak(long bytes) {

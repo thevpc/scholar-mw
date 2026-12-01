@@ -70,8 +70,9 @@ public abstract class NTxOpenEMSComplexNTxSolver extends NTxSolverRunImpl {
 
     @Override
     public List<NTxSimulationResult> execute() {
-        NTxSolverCost.begin(plan().name()); // published with the metrics
         OpenEMSStrNTxSimulationPlan plan = (OpenEMSStrNTxSimulationPlan) plan();
+        NTxSolverCost.begin(plan().name()) // published with the metrics
+                .memoryLimit(plan.modelInfo == null ? null : plan.modelInfo.memory);
         NTxChronometer chronometer = NTxChronometer.of();
         List<Number> complexValues = new ArrayList<>();
         Number[] x = new Number[0];

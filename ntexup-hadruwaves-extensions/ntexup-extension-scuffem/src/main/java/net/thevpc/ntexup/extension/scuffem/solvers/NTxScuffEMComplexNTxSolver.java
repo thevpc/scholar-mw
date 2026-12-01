@@ -70,8 +70,9 @@ public abstract class NTxScuffEMComplexNTxSolver extends NTxSolverRunImpl {
 
     @Override
     public List<NTxSimulationResult> execute() {
-        NTxSolverCost.begin(plan().name()); // published with the metrics
         ScuffEMStrNTxSimulationPlan plan = (ScuffEMStrNTxSimulationPlan) plan();
+        NTxSolverCost.begin(plan().name()) // published with the metrics
+                .memoryLimit(plan.modelInfo == null ? null : plan.modelInfo.memory);
 
         NTxChronometer chronometer = NTxChronometer.of();
         List<Number> complexValues = new ArrayList<>();
