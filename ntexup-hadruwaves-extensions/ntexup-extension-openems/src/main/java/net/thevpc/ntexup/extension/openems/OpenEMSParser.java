@@ -59,6 +59,12 @@ public class OpenEMSParser {
         public double epsilonR = 4.4;
         public double lossTangent = 0.02;
         public int numberOfTimesteps = 50000;
+        public boolean timestepsExplicit;
+
+        /** Explicit solver limits are exact; only the bridge default scales with refinement. */
+        public int effectiveTimesteps() {
+            return timestepsExplicit ? numberOfTimesteps : Math.multiplyExact(numberOfTimesteps, meshRefinement);
+        }
         public double endCriteria = 1e-5;
         public int numThreads = 2;
         /**
@@ -107,6 +113,8 @@ public class OpenEMSParser {
         public double meshAirBelow = 0;
         /** msl port: frequencies openEMS's CalcPort evaluates over the excited band; 0 = 1201 */
         public int portSamples = 0;
+        /** MSL excitation cell measured inward from the boundary; 0 uses pmlCells + 4. */
+        public int portFeedCell = 0;
         public String xmlPath;
         public String geometryId;
         public List<OpenEMSBox> groundBoxes = new ArrayList<>();
@@ -152,7 +160,11 @@ public class OpenEMSParser {
                     }
                     case "timesteps":
                     case "numberoftimesteps": {
-                        info.numberOfTimesteps = pv.asIntValue().orElse(50000);
+                        info.numberOfTimesteps = pv.asIntValue().orElse(0);
+                        if (info.numberOfTimesteps < 1) {
+                            throw new IllegalArgumentException("OpenEMS: timesteps expects a positive integer");
+                        }
+                        info.timestepsExplicit = true;
                         break;
                     }
                     case "endcriteria": {
@@ -364,6 +376,13 @@ public class OpenEMSParser {
                     info.portMeasureBefore = meshLengthMm(v, key);
                     break;
                 }
+                case "feed-cell": {
+                    info.portFeedCell = v.asIntValue().orElse(0);
+                    if (info.portFeedCell < 1) {
+                        throw new IllegalArgumentException("OpenEMS: port option 'feed-cell' expects a positive cell index");
+                    }
+                    break;
+                }
                 case "samples": {
                     info.portSamples = v.asIntValue().orElse(0);
                     if (info.portSamples < 2) {
@@ -373,7 +392,7 @@ public class OpenEMSParser {
                 }
                 default: {
                     throw new IllegalArgumentException("OpenEMS: unknown port option '" + key
-                            + "' (expected deembed, type, measure-before or samples)");
+                            + "' (expected deembed, type, measure-before, feed-cell or samples)");
                 }
             }
         }
@@ -600,7 +619,7 @@ public class OpenEMSParser {
         sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         sb.append("<openEMS>\n\n");
 
-        sb.append(String.format(Locale.US, "  <FDTD NumberOfTimesteps=\"%d\" endCriteria=\"%e\">\n", info.numberOfTimesteps * info.meshRefinement, info.endCriteria));
+        sb.append(String.format(Locale.US, "  <FDTD NumberOfTimesteps=\"%d\" endCriteria=\"%e\">\n", info.effectiveTimesteps(), info.endCriteria));
         sb.append(String.format(Locale.US, "    <Excitation Type=\"0\" f0=\"%e\" fc=\"%e\" />\n", info.frequency, info.fc));
         String pml = pml(info);
         sb.append("    <BoundaryCond xmin=\"" + pml + "\" xmax=\"" + pml + "\" ymin=\"" + pml + "\" ymax=\"" + pml + "\" zmin=\"" + (info.infiniteGround ? "PEC" : pml) + "\" zmax=\"" + pml + "\" />\n");

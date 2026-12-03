@@ -73,7 +73,7 @@ public class OpenEMSStrNTxSimulationPlan extends NTxSimulationPlanImpl {
             NTxMwSimulationUtils.addDigestSource(d, String.valueOf(modelInfo.numberOfTimesteps).getBytes(StandardCharsets.UTF_8));
             NTxMwSimulationUtils.addDigestSource(d, (modelInfo.meshRefinement + "," + modelInfo.meshSubstrateCells + "," + modelInfo.meshMaxCellX + "," + modelInfo.meshMaxCellY
                     + "," + modelInfo.meshMaxCellZ + "," + modelInfo.meshMaxCellOutside + "," + modelInfo.meshMinCell).getBytes(StandardCharsets.UTF_8));
-            NTxMwSimulationUtils.addDigestSource(d, ("port:" + modelInfo.portDeembed + "," + modelInfo.portType + "," + modelInfo.portMeasureBefore
+            NTxMwSimulationUtils.addDigestSource(d, ("port:" + modelInfo.portDeembed + "," + modelInfo.portType + "," + modelInfo.portMeasureBefore + ",feed-cell:" + modelInfo.portFeedCell
                     + ",ground:" + (modelInfo.infiniteGround ? "infinite" : "board")).getBytes(StandardCharsets.UTF_8));
             // only when set, so decks without them keep their cache; pml and the mesh ladders
             // reach the hash through the generated XML below
@@ -205,25 +205,27 @@ public class OpenEMSStrNTxSimulationPlan extends NTxSimulationPlanImpl {
      * geometry and mesh (geometry.xml) and the port's placement (driver.json); msl_driver.py,
      * fixed, calls AddMSLPort and CalcPort and writes s11.dat.
      */
+    static Map<String, Object> mslDriverConfig(OpenEMSParser.OpenEMSModelInfo modelInfo) {
+    Map<String, Object> drv = new LinkedHashMap<>(OpenEMSParser.mslPortLayout(modelInfo));
+    drv.put("timesteps", modelInfo.effectiveTimesteps());
+    drv.put("endcriteria", modelInfo.endCriteria);
+    drv.put("f0", modelInfo.frequency);
+    drv.put("fc", modelInfo.fc);
+    String pml = OpenEMSParser.pml(modelInfo);
+    drv.put("boundaries", Arrays.asList(pml, pml, pml, pml, "PEC", pml));
+    drv.put("threads", modelInfo.numThreads);
+    drv.put("ref_impedance", modelInfo.z0Ref);
+    drv.put("f_min", Math.max(0.1e9, modelInfo.frequency - 1.5 * modelInfo.fc));
+    drv.put("f_max", modelInfo.frequency + 1.5 * modelInfo.fc);
+    drv.put("f_count", modelInfo.portSamples > 0 ? modelInfo.portSamples : 1201);
+    drv.put("feed_cell", modelInfo.portFeedCell > 0 ? modelInfo.portFeedCell : (modelInfo.pmlCells > 0 ? modelInfo.pmlCells : 8) + 4);
+        return drv;
+    }
+
     private OpenEMSRunData runMslPort(NPath workDir) {
         try {
             workDir.resolve("geometry.xml").writeString(OpenEMSParser.generateGeometryXml(modelInfo));
-            Map<String, Object> drv = new LinkedHashMap<>(OpenEMSParser.mslPortLayout(modelInfo));
-            drv.put("timesteps", modelInfo.numberOfTimesteps * modelInfo.meshRefinement);
-            drv.put("endcriteria", modelInfo.endCriteria);
-            drv.put("f0", modelInfo.frequency);
-            drv.put("fc", modelInfo.fc);
-            String pml = OpenEMSParser.pml(modelInfo);
-            drv.put("boundaries", Arrays.asList(pml, pml, pml, pml, "PEC", pml));
-            drv.put("threads", modelInfo.numThreads);
-            drv.put("ref_impedance", modelInfo.z0Ref);
-            drv.put("f_min", Math.max(0.1e9, modelInfo.frequency - 1.5 * modelInfo.fc));
-            drv.put("f_max", modelInfo.frequency + 1.5 * modelInfo.fc);
-            drv.put("f_count", modelInfo.portSamples > 0 ? modelInfo.portSamples : 1201);
-            if (modelInfo.pmlCells > 0) {
-                // the excitation sits 4 cells clear of the PML
-                drv.put("feed_cell", modelInfo.pmlCells + 4);
-            }
+            Map<String, Object> drv = mslDriverConfig(modelInfo);
             workDir.resolve("driver.json").writeString(toJson(drv));
             try (InputStream in = OpenEMSStrNTxSimulationPlan.class.getResourceAsStream("msl_driver.py")) {
                 workDir.resolve("msl_driver.py").writeBytes(in.readAllBytes());
