@@ -162,4 +162,44 @@ public class MpieNearPairQuadratureTest {
         assertEquals(28, MpiePotentialHelper.NEAR_OUTER_WEIGHTS.length);
         assertEquals(1, sw, 1e-14);
     }
+
+    /**
+     * Far pairs use a 4 x 4 point (degree 3) rule. Just beyond the near threshold (centroids 3.1 edge lengths
+     * apart for 1 mm triangles) it must match a reference that splits both triangles 4^3 times; the
+     * measured error is ~3e-5 (scalar) and ~2e-4 (vector), far below what could move a patch resonance.
+     */
+    @Test
+    public void farPairJustBeyondTheNearThreshold() {
+        for (double[] off : new double[][]{{3.1e-3, 0}, {0, 3.1e-3}}) {
+            HTriangle a = tri(0, 0, 1e-3, 0, 0.5e-3, 0.87e-3);
+            HTriangle b = tri(off[0], off[1], 1e-3 + off[0], off[1], 0.5e-3 + off[0], 0.87e-3 + off[1]);
+            HPoint va = a.p3(), vb = b.p1();
+            MpiePotentialHelper.InteractionResult q = MpiePotentialHelper.computeTriangleInteraction(a, va, b, vb, STATIC);
+            double[] ref = new double[2];
+            for (HTriangle x : leaves(a, 3)) {
+                for (HTriangle y : leaves(b, 3)) {
+                    MpiePotentialHelper.InteractionResult r = MpiePotentialHelper.computeTriangleInteraction(x, va, y, vb, STATIC);
+                    ref[0] += r.scalarIntegral.getReal();
+                    ref[1] += r.vectorIntegral.getReal();
+                }
+            }
+            assertEquals(ref[0], q.scalarIntegral.getReal(), 1e-4 * Math.abs(ref[0]), "far scalar");
+            assertEquals(ref[1], q.vectorIntegral.getReal(), 1e-3 * Math.abs(ref[1]), "far vector");
+        }
+    }
+
+    private static java.util.List<HTriangle> leaves(HTriangle t, int lev) {
+        java.util.List<HTriangle> out = new java.util.ArrayList<>();
+        if (lev == 0) {
+            out.add(t);
+            return out;
+        }
+        HPoint a = t.p1(), b = t.p2(), c = t.p3();
+        HPoint ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+        for (HTriangle k : new HTriangle[]{new DefaultHTriangle(a, ab, ca), new DefaultHTriangle(ab, b, bc),
+                new DefaultHTriangle(ca, bc, c), new DefaultHTriangle(ab, bc, ca)}) {
+            out.addAll(leaves(k, lev - 1));
+        }
+        return out;
+    }
 }
