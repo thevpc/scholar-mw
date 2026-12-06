@@ -54,6 +54,8 @@ public class OpenEMSParser {
     public static class OpenEMSModelInfo {
         /** Container memory cap in Docker syntax (the memory: option), or null for the machine default. */
         public String memory;
+    /** Docker CPU quota; overrides NTX_SOLVER_CPUS when specified in .ntx. */
+    public String cpus;
         public double frequency = 2.4e9;
         public double fc = 2.0e9;
         public double epsilonR = 4.4;
@@ -138,6 +140,10 @@ public class OpenEMSParser {
                         info.memory = NTxDockerProvisioner.parseMemoryLimit("OpenEMS", pv.asStringValue().orElse(pv.toString()));
                         break;
                     }
+                case "cpus": {
+                    info.cpus = NTxDockerProvisioner.parseCpuLimit("OpenEMS", pv.asStringValue().orElse(pv.toString()));
+                    break;
+                }
                     case "freq":
                     case "frequency": {
                         NOptional<Double> d = pv.asNumber().flatMap(NTxNumberUtils::toHertz);

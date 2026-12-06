@@ -53,6 +53,10 @@ public class PalaceParser {
                     info.memory = NTxDockerProvisioner.parseMemoryLimit("Palace", v.asStringValue().orElse(v.toString()));
                     break;
                 }
+                case "cpus": {
+                    info.cpus = NTxDockerProvisioner.parseCpuLimit("Palace", v.asStringValue().orElse(v.toString()));
+                    break;
+                }
                 case "freq":
                 case "frequency": {
                     NOptional<Double> d = v.asNumber().flatMap(NTxNumberUtils::toHertz);

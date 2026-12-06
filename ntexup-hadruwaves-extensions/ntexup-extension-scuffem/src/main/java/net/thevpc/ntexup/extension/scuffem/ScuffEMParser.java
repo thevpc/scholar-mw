@@ -90,6 +90,10 @@ public class ScuffEMParser {
                         info.memory = NTxDockerProvisioner.parseMemoryLimit("SCUFF-EM", pv.asStringValue().orElse(pv.toString()));
                         break;
                     }
+                case "cpus": {
+                    info.cpus = NTxDockerProvisioner.parseCpuLimit("SCUFF-EM", pv.asStringValue().orElse(pv.toString()));
+                    break;
+                }
                     case "freq":
                     case "frequency": {
                         NOptional<Double> d = pv.asNumber().flatMap(NTxNumberUtils::toHertz);

@@ -42,6 +42,10 @@ public class GetDPParser {
                         info.memory = NTxDockerProvisioner.parseMemoryLimit("GetDP", pv.asStringValue().orElse(pv.toString()));
                         break;
                     }
+                case "cpus": {
+                    info.cpus = NTxDockerProvisioner.parseCpuLimit("GetDP", pv.asStringValue().orElse(pv.toString()));
+                    break;
+                }
                     case "freq":
                     case "frequency": {
                         NOptional<Double> d = pv.asNumber().flatMap(NTxNumberUtils::toHertz);

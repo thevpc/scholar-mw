@@ -72,7 +72,8 @@ public abstract class NTxQucsComplexNTxSolver extends NTxSolverRunImpl {
     public List<NTxSimulationResult> execute() {
         QucsStrNTxSimulationPlan plan = (QucsStrNTxSimulationPlan) plan();
         NTxSolverCost.begin(plan().name()) // published with the metrics
-                .memoryLimit(plan.modelInfo == null ? null : plan.modelInfo.memory);
+                .memoryLimit(plan.modelInfo == null ? null : plan.modelInfo.memory)
+                .cpuLimit(plan.modelInfo == null ? null : plan.modelInfo.cpus);
 
         NTxChronometer chronometer = NTxChronometer.of();
         List<Number> complexValues = new ArrayList<>();

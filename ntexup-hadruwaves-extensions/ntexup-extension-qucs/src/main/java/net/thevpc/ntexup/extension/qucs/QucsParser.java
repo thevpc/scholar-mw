@@ -57,6 +57,10 @@ public class QucsParser {
                         info.memory = NTxDockerProvisioner.parseMemoryLimit("Qucs", pv.asStringValue().orElse(pv.toString()));
                         break;
                     }
+                case "cpus": {
+                    info.cpus = NTxDockerProvisioner.parseCpuLimit("Qucs", pv.asStringValue().orElse(pv.toString()));
+                    break;
+                }
                     case "freq":
                     case "frequency": {
                         NOptional<Double> d = pv.asNumber().flatMap(NTxNumberUtils::toHertz);

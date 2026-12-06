@@ -32,6 +32,8 @@ public class PalaceModelInfo {
 
     /** Container memory cap in Docker syntax (the memory: option), or null for the machine default. */
     public String memory;
+    /** Docker CPU quota; overrides NTX_SOLVER_CPUS when specified in .ntx. */
+    public String cpus;
 
     public double frequency = 2.4e9;
     public double epsilonR = 4.4;

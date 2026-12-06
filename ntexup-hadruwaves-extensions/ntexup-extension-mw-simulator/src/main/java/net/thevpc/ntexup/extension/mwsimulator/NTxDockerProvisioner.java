@@ -178,6 +178,7 @@ public class NTxDockerProvisioner {
         String memory = memoryLimit(cost);
         args.add("--memory=" + memory);
         args.add("--memory-swap=" + memory);
+        args.add("--cpus=" + cpuLimit(cost));
         args.add("-v");
         args.add(hostWorkDir.toAbsolute().toString() + ":" + containerWorkDir);
         args.add("-w");
@@ -223,6 +224,27 @@ public class NTxDockerProvisioner {
     public static String memoryLimit(NTxSolverCost cost) {
         String own = cost == null ? null : cost.memoryLimit();
         return own != null ? own : solverMemoryLimit();
+    }
+
+    /** Per-solver CPU quota, then NTX_SOLVER_CPUS, then a responsive four-core default. */
+    public static String cpuLimit(NTxSolverCost cost) {
+        String own = cost == null ? null : cost.cpuLimit();
+        if (own != null) return own;
+        String global = System.getenv("NTX_SOLVER_CPUS");
+        return parseCpuLimit("NTX_SOLVER_CPUS", global == null || global.trim().isEmpty() ? "4" : global);
+    }
+
+    /** Docker --cpus accepts a positive decimal CPU count. */
+    public static String parseCpuLimit(String solverName, String text) {
+        if (text == null || text.trim().isEmpty()) return null;
+        String value = text.trim();
+        try {
+            java.math.BigDecimal n = new java.math.BigDecimal(value);
+            if (n.signum() <= 0 || n.scale() > 6) throw new NumberFormatException();
+            return n.stripTrailingZeros().toPlainString();
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(solverName + ": 'cpus' expects a positive CPU count, got '" + text + "'");
+        }
     }
 
     private static final java.util.regex.Pattern MEMORY = java.util.regex.Pattern.compile(

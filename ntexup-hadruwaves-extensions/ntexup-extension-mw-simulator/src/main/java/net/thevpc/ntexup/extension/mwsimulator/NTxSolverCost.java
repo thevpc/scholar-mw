@@ -21,6 +21,7 @@ public class NTxSolverCost {
     private volatile long endNanos;
     private volatile long peakBytes = -1;
     private volatile String memoryLimit;
+    private volatile String cpuLimit;
 
     public static NTxSolverCost begin(String planName) {
         NTxSolverCost c = new NTxSolverCost();
@@ -62,6 +63,15 @@ public class NTxSolverCost {
 
     public String memoryLimit() {
         return memoryLimit;
+    }
+
+    public NTxSolverCost cpuLimit(String dockerLimit) {
+        this.cpuLimit = dockerLimit;
+        return this;
+    }
+
+    public String cpuLimit() {
+        return cpuLimit;
     }
 
     public synchronized void recordPeak(long bytes) {
