@@ -742,13 +742,19 @@ public class OpenEMSParser {
                 zCoords.add(round3(zmin - d));
             }
         }
-        for (double d : ladder(new double[]{3.0, 8.0, 16.0, 28.0, 42.0}, info.meshAirHeight)) {
+        double[] airLadder = ladder(new double[]{3.0, 8.0, 16.0, 28.0, 42.0}, info.meshAirHeight);
+        for (double d : airLadder) {
             zCoords.add(round3(zmax + d));
         }
+        // max-cell-z holds through the substrate and the first air step above the metal, where the
+        // strip's fringing field lives. The region used to be [0, 0], which no interval overlaps, so
+        // max-cell-z was never applied and the first air cell stayed 3 mm (/refinement) whatever it was.
+        double zRegionMin = subZmin;
+        double zRegionMax = zmax + airLadder[0];
 
         List<Double> finalX = subdivideGrid(refineGrid(xCoords, info.meshMinCell, info.meshMaxCellX, info.meshMaxCellOutside, antXmin - 0.5, antXmax + 0.5), info.meshRefinement);
         List<Double> finalY = subdivideGrid(refineGrid(yCoords, info.meshMinCell, info.meshMaxCellY, info.meshMaxCellOutside, antYmin - 0.5, antYmax + 0.5), info.meshRefinement);
-        List<Double> finalZ = subdivideGrid(refineGrid(zCoords, info.meshMinCell, info.meshMaxCellZ, info.meshMaxCellOutside, 0, 0), info.meshRefinement);
+        List<Double> finalZ = subdivideGrid(refineGrid(zCoords, info.meshMinCell, info.meshMaxCellZ, info.meshMaxCellOutside, zRegionMin, zRegionMax), info.meshRefinement);
 
         sb.append("    <RectilinearGrid DeltaUnit=\"1e-3\">\n");
         sb.append("      <XLines>").append(formatLines(finalX)).append("</XLines>\n");
