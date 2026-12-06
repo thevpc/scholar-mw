@@ -299,6 +299,35 @@ public class MpieLayeredLineTest {
         assertTrue(layered[2] > 0, "gap capacitance must be positive");
     }
 
+    @Test
+    public void spatialMpieCurrentUsesSameCoefficientsAsPortSolve() {
+        Maths.Config.setCacheEnabled(false);
+        HGeometry geom = box(-WF / 2, -2e-3, WF, 8e-3);
+        TestFunctions tf = TestFunctionsFactory.createRWG(geom,
+                new MeshTriangulationOptions().setMaxEdgeLength(1.6e-3).setAdaptive(false));
+        MomStructure mom = new MomStructure();
+        mom.setProjectType(ProjectType.PLANAR_STRUCTURE);
+        mom.setDomain(Domain.ofBounds(-10e-3, 10e-3, -10e-3, 10e-3));
+        mom.setBorders(WallBorders.EEEE);
+        mom.setFirstBoxSpace(BoxSpace.shortCircuit(Material.substrate("test", ER, 0.0), H));
+        mom.setSecondBoxSpace(BoxSpace.matchedLoad(Material.VACUUM));
+        mom.setCircuitType(CircuitType.SERIAL);
+        mom.setSolverType(MomSolverType.SPATIAL_MPIE);
+        mom.setFrequency(F);
+        mom.setTestFunctions(tf);
+        mom.getHintsManager().setHint("mpieGreen", "layered");
+        mom.setSources(new DefaultPlanarSources(CstPlanarSource.ofVoltage(1.0,
+                Domain.ofPoints(-WF, 0.5e-3, WF, 1.5e-3), Axis.Y, Complex.of(50))));
+        ComplexMatrix expected = mom.matrixA().evalMatrix().solve(mom.matrixB().evalMatrix());
+        ComplexMatrix actual = mom.matrixX().evalMatrix();
+        assertEquals(expected.getRowCount(), actual.getRowCount());
+        for (int i = 0; i < expected.getRowCount(); i++) {
+            double scale = Math.max(1e-12, expected.get(i, 0).absDouble());
+            assertTrue(actual.get(i, 0).minus(expected.get(i, 0)).absDouble() / scale < 1e-6,
+                    "MPIE coefficient " + i + " differs from the port solve");
+        }
+    }
+
     /**
      * The least-squares port de-embedding (default with the layered kernel): a gap 1.5 mm from one end
      * of a 40 mm open line. Referenced to the gap plane, S11 is the open end's reflection carried back

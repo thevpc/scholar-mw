@@ -25,8 +25,11 @@ public class DefaultMatrixUnknownEvaluator implements MatrixUnknownEvaluator {
 
         try {
             net.thevpc.scholar.hadrumaths.InverseStrategy strategy = str.getInvStrategy();
+            // Match ZinSerialEvaluator: spatial MPIE RWG systems use the direct solve by default.
+            // Current and input impedance must be derived from the same coefficient solution.
             if (strategy == net.thevpc.scholar.hadrumaths.InverseStrategy.DEFAULT
-                    && net.thevpc.scholar.hadruwaves.mom.RWGDeltaGapBMatrix.hasRWG(str)) {
+                    && net.thevpc.scholar.hadruwaves.mom.RWGDeltaGapBMatrix.hasRWG(str)
+                    && str.getSolverType() != net.thevpc.scholar.hadruwaves.mom.MomSolverType.SPATIAL_MPIE) {
                 strategy = net.thevpc.scholar.hadrumaths.InverseStrategy.REGULARIZED;
             }
             if (strategy == net.thevpc.scholar.hadrumaths.InverseStrategy.REGULARIZED) {
