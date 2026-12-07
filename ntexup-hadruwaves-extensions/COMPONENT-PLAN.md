@@ -24,7 +24,7 @@ the math is non-trivial.
 - [x] `coax` — cross-section + Z0 calculator.
 - [x] `filter-response` — Butterworth/Chebyshev low/high/band response.
 - [x] `filter-layout` — stub / LC ladder schematic.
-- [ ] `patch-antenna` — parametric patch top view + dimensions.
+- [x] `patch-antenna` — parametric patch top view + dimensions.
 - [ ] `link-budget` — TX/RX link budget table and margin.
 - [ ] `friis` — free-space path loss vs distance.
 - [ ] `radar-range` — radar equation range/power plot.
