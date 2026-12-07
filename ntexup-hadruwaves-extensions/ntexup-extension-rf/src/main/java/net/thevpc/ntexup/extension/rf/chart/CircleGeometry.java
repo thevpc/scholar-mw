@@ -298,6 +298,86 @@ public final class CircleGeometry {
         return new double[][]{xs, ys};
     }
 
+    /**
+     * Polygon of the intersection of a disk (cx,cy,r) and the chart disk
+     * (center 0, radius clipR). Returns a closed polygon (no duplicated last
+     * point) or an empty array when the disks do not overlap.
+     */
+    public static double[][] intersectionPolygon(double cx, double cy, double r, double clipR) {
+        if (!(r > 0) || !(clipR > 0)) {
+            return new double[][]{new double[0], new double[0]};
+        }
+        double d = Math.hypot(cx, cy);
+        if (d + r <= clipR + 1e-9) {
+            return sampleCircle(cx, cy, r, 120);
+        }
+        if (d + clipR <= r + 1e-9) {
+            return sampleCircle(0, 0, clipR, 120);
+        }
+        if (d >= r + clipR - 1e-9) {
+            return new double[][]{new double[0], new double[0]};
+        }
+        List<Complex> inter = circleCircleIntersections(cx, cy, r, 0, 0, clipR);
+        if (inter.size() < 2) {
+            return new double[][]{new double[0], new double[0]};
+        }
+        Complex p1 = inter.get(0);
+        Complex p2 = inter.get(1);
+        // region arc inside the clip disk
+        double a1 = Math.atan2(p1.im() - cy, p1.re() - cx);
+        double a2 = Math.atan2(p2.im() - cy, p2.re() - cx);
+        double ccwA = positiveSweep(a2 - a1);
+        double midA = a1 + ccwA / 2.0;
+        double mxA = cx + r * Math.cos(midA);
+        double myA = cy + r * Math.sin(midA);
+        double startA;
+        double sweepA;
+        if (Math.hypot(mxA, myA) <= clipR + 1e-7) {
+            startA = a1;
+            sweepA = ccwA;
+        } else {
+            startA = a2;
+            sweepA = 2.0 * Math.PI - ccwA;
+        }
+        Complex regionStart = new Complex(cx + r * Math.cos(startA), cy + r * Math.sin(startA));
+        Complex regionEnd = new Complex(cx + r * Math.cos(startA + sweepA), cy + r * Math.sin(startA + sweepA));
+        // clip arc from regionEnd back to regionStart, inside the region disk
+        double b1 = Math.atan2(regionEnd.im(), regionEnd.re());
+        double b2 = Math.atan2(regionStart.im(), regionStart.re());
+        double ccwB = positiveSweep(b2 - b1);
+        double midB = b1 + ccwB / 2.0;
+        double mxB = clipR * Math.cos(midB);
+        double myB = clipR * Math.sin(midB);
+        double startB;
+        double sweepB;
+        if (Math.hypot(mxB - cx, myB - cy) <= r + 1e-7) {
+            startB = b1;
+            sweepB = ccwB;
+        } else {
+            startB = b2;
+            sweepB = 2.0 * Math.PI - ccwB;
+        }
+        int na = Math.max(8, (int) Math.ceil(Math.abs(sweepA) / (2 * Math.PI) * 120));
+        int nb = Math.max(8, (int) Math.ceil(Math.abs(sweepB) / (2 * Math.PI) * 120));
+        int total = na + nb;
+        double[] xs = new double[total];
+        double[] ys = new double[total];
+        int k = 0;
+        for (int i = 0; i < na; i++) {
+            double a = startA + sweepA * i / (double) na;
+            xs[k] = cx + r * Math.cos(a);
+            ys[k] = cy + r * Math.sin(a);
+            k++;
+        }
+        for (int i = 0; i < nb; i++) {
+            double a = startB + sweepB * i / (double) nb;
+            xs[k] = clipR * Math.cos(a);
+            ys[k] = clipR * Math.sin(a);
+            k++;
+        }
+        return new double[][]{xs, ys};
+    }
+
     public static double angleOf(double cx, double cy, Complex p) {
         return Math.atan2(p.im() - cy, p.re() - cx);
     }

@@ -53,8 +53,11 @@ All requested vectors pass:
   contain `final=0`; deterministic `step`/`progress` dump verified.
 * `AntennaSmithTest` — physical dipole impedance sanity, `antenna-smith` and
   `antenna-input-impedance` load/dump/render.
+* `ChartGeometryTest` — complex literals, circle-circle intersections,
+  analytic arc clipping, polygon/disk intersection and canonical circle
+  centers.
 
-Total: **20 JUnit tests**, all green.
+Total: **23 JUnit tests**, all green.
 
 ### Visual validation
 

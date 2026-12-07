@@ -513,8 +513,7 @@ public class SmithChartPainter {
         if (circle == null || color == null) {
             return;
         }
-        double[][] sample = CircleGeometry.sampleCircle(circle.cx, circle.cy, circle.r, 180);
-        double[][] clipped = CircleGeometry.clipPolygonToCircle(sample[0], sample[1], model.gammaMax);
+        double[][] clipped = CircleGeometry.intersectionPolygon(circle.cx, circle.cy, circle.r, model.gammaMax);
         if (clipped[0].length < 3) {
             return;
         }
