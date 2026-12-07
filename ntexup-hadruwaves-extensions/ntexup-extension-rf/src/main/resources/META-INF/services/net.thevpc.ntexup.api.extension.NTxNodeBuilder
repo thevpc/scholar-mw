@@ -22,3 +22,5 @@ net.thevpc.ntexup.extension.rf.SmithNoiseCirclesBuilder
 net.thevpc.ntexup.extension.rf.MicrostripBuilder
 net.thevpc.ntexup.extension.rf.StriplineBuilder
 net.thevpc.ntexup.extension.rf.CoaxBuilder
+net.thevpc.ntexup.extension.rf.FilterResponseBuilder
+net.thevpc.ntexup.extension.rf.FilterLayoutBuilder

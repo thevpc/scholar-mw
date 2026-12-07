@@ -22,8 +22,8 @@ the math is non-trivial.
 - [x] `microstrip` — cross-section + Z0/εeff calculator.
 - [x] `stripline` — cross-section + Z0 calculator.
 - [x] `coax` — cross-section + Z0 calculator.
-- [ ] `filter-response` — Butterworth/Chebyshev low/high/band response.
-- [ ] `filter-layout` — stub / LC ladder schematic.
+- [x] `filter-response` — Butterworth/Chebyshev low/high/band response.
+- [x] `filter-layout` — stub / LC ladder schematic.
 - [ ] `patch-antenna` — parametric patch top view + dimensions.
 - [ ] `link-budget` — TX/RX link budget table and margin.
 - [ ] `friis` — free-space path loss vs distance.
