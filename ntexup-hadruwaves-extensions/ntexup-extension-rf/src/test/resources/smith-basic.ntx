@@ -1,0 +1,8 @@
+page {
+    smith-chart(name:"chart", size:(320,320), z0:50, mode:"z", grid:"standard",
+        labels:true, outer-scales:"wtg,wtl", title:"Basic Smith chart") {
+        smith-point(zn:"2+j1", label:"Z_L", name:"ZL", marker:"square")
+        smith-line-move(from:"ZL", d:0.152, toward:"generator", name:"YIN", label:"d=0.152λ")
+        smith-circle(kind:"vswr", value:2.5, dashed:true)
+    }
+}

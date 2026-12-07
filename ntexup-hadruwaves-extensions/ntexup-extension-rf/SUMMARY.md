@@ -1,0 +1,106 @@
+# Smith chart / RF extension — implementation summary
+
+Status: **M0–M8 implemented and validated** (with the two documented deviations
+below).
+
+## What was added
+
+### New module `ntexup-extension-rf` (1.2.0.0)
+
+| package | contents |
+|---|---|
+| `math` | `Complex`, `SmithConversions`, `TransmissionLine`, `StubMath`, `MatchingSolvers`, solution records. **No ntexup/AWT import.** |
+| `chart` | `SmithTransform`, `CircleGeometry`, `SmithCircles`, `SmithChartModel`, `SmithStyle`, `SmithChartPainter`, `ComplexLiteral`, `LayerSupport`, `ChartProps`, `ReactiveElementSupport`. |
+| root | `SmithChartBuilder`, `SmithPointBuilder`, `SmithCircleBuilder`, `SmithArcBuilder`, `SmithCurveBuilder`, `SmithLineMoveBuilder`, `SmithSeriesBuilder`, `SmithShuntBuilder`. |
+| `scenario` | `ScenarioStep`, `ScenarioItem`, `ScenarioModel`, `ScenarioRenderer`, single/double stub, quarter-wave, L-network and VSWR-demo builders. |
+
+The math → chart → scenario dependency direction is enforced by package imports;
+`math` only imports `java.*`.
+
+### Antennas integration
+
+* `ntexup-extension-antennas` now depends on `ntexup-extension-rf`.
+* `phys/DipoleImpedance` — thin-wire induced-EMF dipole model.
+* `antenna-smith` — dipole Z(L) locus on a Smith chart, optional single-stub match.
+* `antenna-input-impedance` — Z(f) table + semantic dump payload.
+
+## Validation performed
+
+### Math (JUnit 4, 12 tests)
+
+All requested vectors pass:
+
+* `z=1 ↔ Γ=0`, `z=0 ↔ Γ=−1`, `z=∞ ↔ Γ=1`, `z=j ↔ Γ=j`.
+* 2000 random `z → Γ → z` round-trips at `1e-12`.
+* λ/2 identity, λ/4 `z → 1/z`.
+* Single stub `y_L=0.5`: `d=0.1520λ → 1+j0.7071`, short stub `l=0.1520λ`;
+  `d=0.3480λ → 1−j0.7071`, short stub `l=0.3480λ`; final `|y−1|<1e-9`.
+* Double stub: 1000 random feasible cases, all final `|y−1|<1e-9`; forbidden
+  region reported for `g1 > 1/sin²(2πs)`, suggested `d1` verified feasible.
+* Quarter-wave `R_L=100`, `Z0=50 → Z_T=70.7107 Ω`.
+* L-network solutions reconstruct to `1+j0` within `1e-9`.
+* Stub length round-trip for short/open.
+
+### Rendering / dump regression tests
+
+* `ChartRenderTest` — basic chart loads, dumps `smith-chart` payload with
+  transform and named points; screen PNG written.
+* `LayerRenderTest` — point, series, shunt, line-move, circle, arc and curve
+  layers render and dump their semantic payloads.
+* `DataSourceTest` — inline/CSV/Touchstone/analytic sources: 2-point CSV,
+  2-point S1P and 11-point RLC sweep.
+* `ScenarioRenderTest` — 7 scenario pages load and dump; all matched scenarios
+  contain `final=0`; deterministic `step`/`progress` dump verified.
+* `AntennaSmithTest` — physical dipole impedance sanity, `antenna-smith` and
+  `antenna-input-impedance` load/dump/render.
+
+Total: **20 JUnit tests**, all green.
+
+### Visual validation
+
+* `target/chart-basic.png`, `target/layers.png`, `target/scenario-1..7.png`,
+  `target/antenna-1..3.png`.
+* Full showcase PDF rendered with the real CLI:
+  `nuts -e --java-version=25 -Ny ntexup pdf -o target/test4.pdf`.
+  New pages are 19–25; the images were inspected at 110 dpi.
+  (The CLI exits 1 because of a **pre-existing** syntax error in
+  `0042-antenna-patch-notch.ntx`, unrelated to this work; the PDF is still
+  produced.)
+
+## Decisions
+
+* **Name**: `ntexup-extension-rf` (alias idea: `microwave`). Chosen because the
+  chart is used for lines/filters/VNA/amplifiers, not only microwaves. Renaming
+  is a mechanical change.
+* **One Maven module, three packages** (`math`, `chart`, `scenario`) rather than
+  a three-module split; this matches the repo's one-module-per-extension style
+  while preserving the dependency direction.
+* **Complex literal**: `"50+j25"`, `"50-j25"`, `"j25"`, `"-j25"`, `"50"`,
+  `"(50,25)"`, `"50<45"`. No new TSON value type.
+* **Physical Γ plane everywhere** (Re right, Im up). An admittance y is plotted
+  at `(1-y)/(1+y)`; the g/b grid is the r/x grid rotated 180°. This is stated in
+  code docs and the README.
+* **No `drawArc`**: all arcs are analytically clipped and flattened to polylines
+  (0.2 px sagitta), because the backend `drawArc` is integer-quantized.
+* **Print vs animate**: pure function of `(scenario, step, progress)`; print
+  draws all steps final with numbered badges; live uses `pageElapsedSeconds()`.
+* **Geometry registry**: exists but indexes nodes only. The chart stores a public
+  named-point map and dumps it; a clearly marked extension point is ready for a
+  registry adapter without changing the chart.
+
+## Deviations / open questions
+
+1. **Antenna data source**: ntexup has no cross-component data bus. `antenna-smith`
+   composes the RF chart API directly in the antennas extension instead of
+   feeding a `smith-curve` source. `antenna-input-impedance` exposes the values
+   as a table and a dump payload. A future `smith-curve(source:"dipole")` would
+   require a data-source interface in ntexup.
+2. **Dipole model**: the induced-EMF sinusoidal-current model is used for
+   0.3λ–1.2λ; below 0.3λ a short-dipole approximation is used. It is not a
+   full MoM model; the extension point for a MoM/Touchstone sweep is documented.
+3. **Showcase grid axis**: ntexup `grid((a,b))` is (columns, rows). Pages use
+   `(3,1)` / `(2,1)` for horizontal layouts.
+4. **Pre-existing showcase error** in `0042-antenna-patch-notch.ntx` makes the
+   CLI exit 1; the PDF is still generated. Not modified here.
+5. **Lossy lines**: math supports `attenuationNepersPerWavelength`; chart layers
+   currently draw lossless rotations.
