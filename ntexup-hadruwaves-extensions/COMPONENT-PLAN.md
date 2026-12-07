@@ -35,8 +35,8 @@ the math is non-trivial.
 
 - [x] `smith-load-pull` — load-pull power/PAE contours.
 - [x] `smith-q-circle` — constant-Q arcs/circles.
-- [ ] `tdr` — time-domain reflectometry step/impulse trace.
-- [ ] `bounce-diagram` — lattice/bounce diagram for transients.
+- [x] `tdr` — time-domain reflectometry step/impulse trace.
+- [x] `bounce-diagram` — lattice/bounce diagram for transients.
 - [ ] `rf-budget` — NF/gain/IP3/P1dB cascade table and bars.
 - [ ] `antenna-mutual-coupling` — S21 vs spacing and coupling heatmap.
 - [ ] `fresnel-zone` — Fresnel ellipse / clearance diagram.

@@ -29,3 +29,5 @@ net.thevpc.ntexup.extension.rf.FriisBuilder
 net.thevpc.ntexup.extension.rf.RadarRangeBuilder
 net.thevpc.ntexup.extension.rf.SmithLoadPullBuilder
 net.thevpc.ntexup.extension.rf.SmithQCircleBuilder
+net.thevpc.ntexup.extension.rf.TdrBuilder
+net.thevpc.ntexup.extension.rf.BounceDiagramBuilder
