@@ -32,12 +32,12 @@ content-slide(title:"Upper 6 GHz Quarter-Wave Matched Patch Geometry"){
     body{
 
     styles:{
-            text:{ color:darkBlue; font-size:1%P }
-            line:{ color:darkBlue; width:2; arrow:simple(); label-bold:true; label-font-size:2%P; label-offset:(50, 1%P, 0) }
-            class-substrate:{ bg:gray80, opacity: 0.6 }
-            class-ground:{ bg:"#cb6d51", line-color:"#cb6d51" }
-            class-antenna:{ bg:"#cb6d51", line-color:"#cb6d51" }
-            class-source:{ bg:yellow }
+            text:{ color:"#1f2937"; font-size:2%P }
+            line:{ color:"#263238"; width:2; arrow:simple(); label-bold:true; label-size:4%P; label-offset:(50, 1%P, 0) }
+            @substrate{ background-color:"#dbe7f3", opacity: 0.6 }
+            @ground{ background-color:"#c96f4a", line-color:"#cb6d51" }
+            @antenna{ background-color:"#c96f4a", line-color:"#cb6d51" }
+            @source{ background-color:"#fdd835" }
         }
 
         scene3d(

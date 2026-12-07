@@ -87,10 +87,16 @@ Total: **42 JUnit tests**, all green.
 
 ### Post-review visual fixes (2026-12-07)
 
-* **Dark-on-dark pages 40–43**: `link-budget`, `antenna-efficiency-gain`,
-  `antenna-polarization` and `patch-antenna` now accept `theme:"light"` (and the
-  related colour properties); the showcase uses the light theme on those pages.
-* **Readable text**: `ChartProps.fontSize` resolves absolute and relative
+* **Black antenna 3D models (`0040`–`0043`)**: the pages used legacy
+  `class-*` style declarations, which current ntexup ignores, so every box fell
+  back to black and the dark labels disappeared. Migrated them to `@substrate`,
+  `@ground`, `@antenna`, `@patch`, `@feedline` and `@source` selectors with a
+  light substrate and copper metallisation, and raised line-label sizes from
+  `2%P` to `4%P`. All four geometry slides are now legible.
+* **Chart themes**: `link-budget`, `antenna-efficiency-gain`,
+  `antenna-polarization` and `patch-antenna` accept `theme:"light"` (and the
+  related colour properties); their showcase pages use the light theme.
+* **Readable chart text**: `ChartProps.fontSize` resolves absolute and relative
   (`%P`) sizes and applies a size-derived readability floor. `SmithChartPainter`
   caps were relaxed, `RectPlot` margins/fonts were enlarged, and all chart pages
   now pass `font-size:2%P`. Rect-plot tick labels are clamped inside the plot.

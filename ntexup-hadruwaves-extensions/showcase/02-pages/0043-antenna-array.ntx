@@ -33,15 +33,15 @@ content-slide(title:"1×4 Corporate-Fed Patch Array Geometry"){
     body{
 
             styles:{
-                    text:{ color:darkBlue; font-size:1%P }
-                    line:{ color:darkBlue; width:2; arrow:simple(); label-bold:true; label-font-size:2%P; label-offset:(50, 1%P, 0) }
-                    class-substrate:{ bg:gray80; opacity: 0.6 }
-                    class-ground:{ bg:"#cb6d51"; line-color:"#cb6d51" }
-                    class-antenna:{ bg:"#cb6d51"; line-color:"#cb6d51" }
-                    class-feedline:{ bg:"#cb6d51"; line-color:"#cb6d51" }
-                    class-patch:{ bg:"#cb6d51"; line-color:"#cb6d51" }
-                    class-source:{ bg:yellow }
-                    class-patch-mode:{ opacity: 0 }
+                    text:{ color:"#1f2937"; font-size:2%P }
+                    line:{ color:"#263238"; width:2; arrow:simple(); label-bold:true; label-size:4%P; label-offset:(50, 1%P, 0) }
+                    @substrate{ background-color:"#dbe7f3"; opacity: 0.6 }
+                    @ground{ background-color:"#c96f4a"; line-color:"#cb6d51" }
+                    @antenna{ background-color:"#c96f4a"; line-color:"#cb6d51" }
+                    @feedline{ background-color:"#c96f4a"; line-color:"#cb6d51" }
+                    @patch{ background-color:"#c96f4a"; line-color:"#cb6d51" }
+                    @source{ background-color:"#fdd835" }
+                    @patch-mode{ opacity: 0 }
                 }
 
                 scene3d(
@@ -126,8 +126,8 @@ content-slide(title:"1×4 Corporate-Fed Patch Array Geometry"){
                     )
 
                     // Dimension markers
-                    line(from:(-33.0mm, L + 4mm, 0), to:(33.0mm, L + 4mm, 0), label:"3 × d = 66 mm")
-                    line(from:(-11.0mm, L + 1.5mm, 0), to:(11.0mm, L + 1.5mm, 0), label:"d = 22 mm")
+                    line(from:(-11.0mm, 13.5mm, 0), to:(11.0mm, 13.5mm, 0),
+                        label:"d = 22 mm")
                     line(from:(-46.0mm, -30mm, 0), to:(-46.0mm, 15mm, 0), label:"45 mm")
                     line(from:(-wf/2, feed_in_y_start - 1.5mm, 0), to:(wf/2, feed_in_y_start - 1.5mm, 0), label:{text:"wf", offset:(50, -1%P, 0)})
                 }

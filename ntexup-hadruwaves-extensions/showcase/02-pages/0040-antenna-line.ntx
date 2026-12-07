@@ -11,13 +11,13 @@ content-slide(title:"Microstrip Transmission Line 3D Model"){
 
 
             styles:{
-                    text:{ color:darkBlue; font-size:1%P }
-                    line:{ color:black; width:2; arrow:simple(); label-bold:true; label-font-size:2%P; label-offset:(50, 1%P, 0) }
-                    class-substrate:{ background:"#00468B", opacity:0.7 }
-                    class-antenna:{ background-color:"#cb6d51" }
-                    class-ground:{ background-color:"#cb6d51" }
-                    class-copper:{ background-color:"#cb6d51" }
-                    class-source:{ background-color:yellow }
+                    text:{ color:"#1f2937"; font-size:2%P }
+                    line:{ color:"#263238"; width:2; arrow:simple(); label-bold:true; label-size:4%P; label-offset:(50, 1%P, 0) }
+                    @substrate{ background-color:"#dbe7f3", opacity:0.7 }
+                    @antenna{ background-color:"#c96f4a" }
+                    @ground{ background-color:"#c96f4a" }
+                    @copper{ background-color:"#c96f4a" }
+                    @source{ background-color:yellow }
                 }
             scene3d(
                         name: "antenna-line"

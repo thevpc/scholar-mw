@@ -54,8 +54,12 @@ P0 → P1 → P2, one component at a time, commit per component/group.
 
 ## Post-review visual fixes (2026-12-07)
 
+- [x] Antenna 3D geometry pages `0040`–`0043`: replaced unsupported legacy
+  `class-*` style declarations with `@substrate`/`@ground`/`@antenna`/`@patch`/
+  `@feedline`/`@source` selectors, switched to a light substrate with copper
+  metallisation, and enlarged dimension labels (`2%P` → `4%P`).
 - [x] Light-theme support on `link-budget`, `antenna-efficiency-gain`,
-  `antenna-polarization`, `patch-antenna`; showcase pages 40–43 switched to
+  `antenna-polarization`, `patch-antenna`; their showcase pages switched to
   `theme:"light"` so they are readable on the white template.
 - [x] Relative font sizing: `ChartProps.fontSize` accepts `%P`/absolute values
   and applies a component-size readability floor; all chart showcase pages use
