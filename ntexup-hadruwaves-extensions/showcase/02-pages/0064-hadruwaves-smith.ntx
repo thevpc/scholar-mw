@@ -1,0 +1,12 @@
+agenda-slide(title:"Hadruwaves / VNA export on the Smith chart"){
+    body{
+        grid((1,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            hadruwaves-smith(touchstone:"data/example-s11.s1p", parameter:"S11",
+                kind:"gamma", title:"S11 export", markers:true,
+                marker-labels:true, outer-scales:"wtg", font-size:10)
+        }
+    }
+}

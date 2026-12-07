@@ -12,7 +12,7 @@ the math is non-trivial.
 - [x] `standing-wave` — |V(z)| / |I(z)|, VSWR, minima/maxima on a line.
 - [x] `s-parameter-plot` — rectangular S11/S21 dB/phase from Touchstone/CSV.
 - [x] `antenna-3d-pattern` — 3D gain surface (wireframe/shaded) from array/dipole.
-- [ ] `hadruwaves-smith` — Hadruwaves/Touchstone/CSV export on a Smith chart.
+- [x] `hadruwaves-smith` — Hadruwaves/Touchstone/CSV export on a Smith chart.
 
 ## P1 — strong course coverage
 
