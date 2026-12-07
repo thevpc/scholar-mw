@@ -39,8 +39,8 @@ the math is non-trivial.
 - [x] `bounce-diagram` — lattice/bounce diagram for transients.
 - [x] `rf-budget` — NF/gain/IP3/P1dB cascade table and bars.
 - [x] `antenna-mutual-coupling` — S21 vs spacing and coupling heatmap.
-- [ ] `fresnel-zone` — Fresnel ellipse / clearance diagram.
-- [ ] `ray-tracing-2d` — 2D rays with ground reflection.
+- [x] `fresnel-zone` — Fresnel ellipse / clearance diagram.
+- [x] `ray-tracing-2d` — 2D rays with ground reflection.
 - [ ] `directional-coupler` — schematic + coupling/isolation table.
 - [ ] `wilkinson` — schematic + S-parameter table.
 

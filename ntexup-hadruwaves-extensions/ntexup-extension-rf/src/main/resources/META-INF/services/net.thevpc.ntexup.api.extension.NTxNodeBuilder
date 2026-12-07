@@ -32,3 +32,5 @@ net.thevpc.ntexup.extension.rf.SmithQCircleBuilder
 net.thevpc.ntexup.extension.rf.TdrBuilder
 net.thevpc.ntexup.extension.rf.BounceDiagramBuilder
 net.thevpc.ntexup.extension.rf.RfBudgetBuilder
+net.thevpc.ntexup.extension.rf.FresnelZoneBuilder
+net.thevpc.ntexup.extension.rf.RayTracing2DBuilder
