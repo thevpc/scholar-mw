@@ -1,0 +1,21 @@
+agenda-slide(title:"Smith chart — Touchstone and CSV sweeps"){
+    body{
+        grid((2,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-chart(size:(100,100), mode:"z", grid:"standard",
+                title:"S11 from .s1p", outer-scales:"wtg", font-size:9) {
+                smith-curve(touchstone:"data/example-s11.s1p", parameter:"S11",
+                    marker-every:1, marker-labels:true, marker-size:5,
+                    start-marker:true, end-marker:true, direction-arrow:true)
+            }
+            smith-chart(size:(100,100), mode:"z", grid:"standard",
+                title:"Z sweep from CSV", outer-scales:"wtg", font-size:9) {
+                smith-curve(csv:"data/example-z.csv", kind:"z",
+                    marker-every:1, marker-labels:true, marker-size:5,
+                    color:"#8e24aa")
+            }
+        }
+    }
+}

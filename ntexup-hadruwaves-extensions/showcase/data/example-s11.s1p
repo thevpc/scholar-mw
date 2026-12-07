@@ -1,0 +1,7 @@
+! Demo S11 sweep for the Smith-chart showcase
+# HZ S RI R 50
+1.0e9 0.45 0.10
+1.5e9 0.30 -0.20
+2.0e9 0.10 -0.35
+2.4e9 0.05 0.10
+3.0e9 0.25 0.30

@@ -272,9 +272,66 @@ public class SmithCurveBuilder implements NTxNodeBuilder {
         }
     }
 
+    private NPath resolveDataPath(NTxRendererContext rc, String path) {
+        NPath p = NPath.of(path);
+        if (p.isAbsolute()) {
+            return p;
+        }
+        if (p.exists()) {
+            return p;
+        }
+        java.util.List<NPath> bases = new java.util.ArrayList<>();
+        try {
+            NPath nodeSource = rc.node().source().path().orNull();
+            if (nodeSource != null) {
+                bases.add(nodeSource.parent());
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            NPath docSource = rc.compiledDocument().source().path().orNull();
+            if (docSource != null) {
+                bases.add(docSource.parent());
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            NPath docSource = rc.compiledDocument().document().source().path().orNull();
+            if (docSource != null) {
+                bases.add(docSource.parent());
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            NPath docSource = rc.compiledDocument().sourceMonitor().path().orNull();
+            if (docSource != null) {
+                bases.add(docSource.parent());
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            NPath docSource = rc.sourceMonitor().path().orNull();
+            if (docSource != null) {
+                bases.add(docSource.parent());
+            }
+        } catch (Exception ignored) {
+        }
+        for (NPath base : bases) {
+            NPath candidate = base.resolve(path);
+            if (candidate.exists()) {
+                return candidate;
+            }
+            candidate = base.resolve("../" + path);
+            if (candidate.exists()) {
+                return candidate;
+            }
+        }
+        return rc.resolvePath(NElement.of(path));
+    }
+
     private void loadCsv(NTxRendererContext rc, SmithChartModel model, String path, String kind, CurveData d) {
         try {
-            NPath p = rc.resolvePath(NElement.of(path));
+            NPath p = resolveDataPath(rc, path);
             String text = p.readString();
             String delim = ChartProps.string(rc, "delimiter", ",");
             for (String line : text.split("\\R")) {
@@ -307,7 +364,7 @@ public class SmithCurveBuilder implements NTxNodeBuilder {
 
     private void loadTouchstone(NTxRendererContext rc, SmithChartModel model, String path, CurveData d) {
         try {
-            NPath p = rc.resolvePath(NElement.of(path));
+            NPath p = resolveDataPath(rc, path);
             String text = p.readString();
             double freqScale = 1e9;
             String fmt = "RI";
