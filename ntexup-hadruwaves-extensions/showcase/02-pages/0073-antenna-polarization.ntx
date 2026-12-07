@@ -1,0 +1,15 @@
+agenda-slide(title:"Antenna polarization"){
+    body{
+        grid((3,1)){
+            styles:{
+                "*": {margin:0.8}
+            }
+            antenna-polarization(handedness:"linear", tilt:45,
+                title:"Linear, 45°", theme:"light", font-size:10)
+            antenna-polarization(axial-ratio:0, handedness:"rhcp",
+                title:"RHCP", theme:"light", font-size:10)
+            antenna-polarization(axial-ratio:3, tilt:20, handedness:"elliptical",
+                title:"Elliptical (AR=3 dB)", theme:"light", font-size:10)
+        }
+    }
+}

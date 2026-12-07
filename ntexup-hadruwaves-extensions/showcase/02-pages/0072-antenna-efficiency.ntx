@@ -1,0 +1,13 @@
+agenda-slide(title:"Antenna efficiency and realized gain"){
+    body{
+        grid((2,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            antenna-efficiency-gain(length-start:0.2, length-stop:1.2, loss-resistance:2,
+                mode:"gain", title:"Realized gain vs length", font-size:10)
+            antenna-efficiency-gain(length-start:0.2, length-stop:1.2, loss-resistance:2,
+                mode:"efficiency", title:"Radiation efficiency", font-size:10)
+        }
+    }
+}

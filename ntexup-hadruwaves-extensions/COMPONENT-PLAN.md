@@ -28,8 +28,8 @@ the math is non-trivial.
 - [x] `link-budget` — TX/RX link budget table and margin.
 - [x] `friis` — free-space path loss vs distance.
 - [x] `radar-range` — radar equation range/power plot.
-- [ ] `antenna-efficiency-gain` — efficiency / realized gain vs frequency or length.
-- [ ] `antenna-polarization` — polarization ellipse, axial ratio, Poincaré view.
+- [x] `antenna-efficiency-gain` — efficiency / realized gain vs frequency or length.
+- [x] `antenna-polarization` — polarization ellipse, axial ratio, Poincaré view.
 
 ## P2 — advanced / specialised
 
