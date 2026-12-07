@@ -5,7 +5,7 @@ agenda-slide(title:"Amplifier design — constant gain circles"){
                 "*": {margin:1.0}
             }
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"Gain circles (unilateral)", outer-scales:"wtg", font-size:9) {
+                title:"Gain circles (unilateral)", outer-scales:"wtg", font-size:2%P) {
                 smith-gain-circles(
                     s11:"0.178-j0.189", s21:"-4.705+j4.009", s22:"0.384+j0.130",
                     gains:"14,12,10", kind:"both", width:1.8)

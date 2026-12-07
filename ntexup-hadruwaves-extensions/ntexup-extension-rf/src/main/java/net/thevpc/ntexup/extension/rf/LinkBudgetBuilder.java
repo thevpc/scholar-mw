@@ -67,8 +67,13 @@ public class LinkBudgetBuilder implements NTxNodeBuilder {
         Color good = ChartProps.color(rc, "good-color", new Color(0x4CAF50), new Color(0x2E7D32));
         Color bad = ChartProps.color(rc, "bad-color", new Color(0xEF5350), new Color(0xC62828));
         NTxGraphics g = rc.graphics();
+        Color bg = ChartProps.color(rc, "bg", new Color(0x0F121C), new Color(0xFFFFFF));
+        if (bg != null) {
+            g.setPaint(bg);
+            g.fillRect(b.minX(), b.minY(), b.widthX(), b.widthY());
+        }
         String title = ChartProps.string(rc, "title", "Link budget");
-        int fs = (int) Math.max(8, ChartProps.dbl(rc, "font-size", 11));
+        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 11));
         double x = b.minX() + 10;
         double y = b.minY() + fs + 4;
         g.setFont(new Font("SansSerif", Font.BOLD, (int) (fs * 1.1)));

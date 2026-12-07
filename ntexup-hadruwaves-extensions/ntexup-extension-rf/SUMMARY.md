@@ -81,12 +81,25 @@ Total: **42 JUnit tests**, all green.
 
 * `target/chart-basic.png`, `target/layers.png`, `target/scenario-1..7.png`,
   `target/antenna-1..3.png`.
-* Full showcase PDF rendered with the real CLI:
-  `nuts -e --java-version=25 -Ny ntexup pdf -o target/test4.pdf`.
-  New pages are 19–25; the images were inspected at 110 dpi.
-  (The CLI exits 1 because of a **pre-existing** syntax error in
-  `0042-antenna-patch-notch.ntx`, unrelated to this work; the PDF is still
-  produced.)
+* Full showcase PDF rendered with the real CLI (48 pages, 0 errors, 0 warnings):
+  `nuts -e --java-version=25 -Ny ntexup pdf -o target/final.pdf`.
+  Pages 19–47 were inspected at 110 dpi.
+
+### Post-review visual fixes (2026-12-07)
+
+* **Dark-on-dark pages 40–43**: `link-budget`, `antenna-efficiency-gain`,
+  `antenna-polarization` and `patch-antenna` now accept `theme:"light"` (and the
+  related colour properties); the showcase uses the light theme on those pages.
+* **Readable text**: `ChartProps.fontSize` resolves absolute and relative
+  (`%P`) sizes and applies a size-derived readability floor. `SmithChartPainter`
+  caps were relaxed, `RectPlot` margins/fonts were enlarged, and all chart pages
+  now pass `font-size:2%P`. Rect-plot tick labels are clamped inside the plot.
+* **3D pattern redesign**: filled, depth-sorted 270° cutaway surface of
+  revolution around the array axis (correct dipole/array geometry), larger mesh,
+  plus a 2D polar-cut inset. The showcase shows a half-wave dipole (torus) and a
+  tapered 8-element steered array.
+* **Load-pull labels** moved to a compact corner legend so contour labels no
+  longer overlap the `Γ_opt` marker.
 
 ## Decisions
 

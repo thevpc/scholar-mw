@@ -25,7 +25,8 @@ public class AntennaEfficiencyGainBuilder implements NTxNodeBuilder {
 
     private static final String[] PARAMS = {
             "length-start", "length-stop", "length-count", "loss-resistance",
-            "mode", "title", "color", "line-width", "font-size", "x-label", "y-label"
+            "mode", "title", "color", "line-width", "font-size", "x-label", "y-label",
+            "theme", "text-color", "muted-color"
     };
 
     @Override

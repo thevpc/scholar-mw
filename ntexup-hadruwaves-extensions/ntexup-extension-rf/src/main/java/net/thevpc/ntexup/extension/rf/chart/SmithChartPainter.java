@@ -580,15 +580,15 @@ public class SmithChartPainter {
     }
 
     public float labelPx() {
-        return Math.min(style.labelPx, Math.max(5.0f, (float) (t.radius() / 24.0)));
+        return Math.min(style.labelPx, Math.max(6.5f, (float) (t.radius() / 12.0)));
     }
 
     public float scalePx() {
-        return Math.min(style.scalePx, Math.max(4.5f, (float) (t.radius() / 30.0)));
+        return Math.min(style.scalePx, Math.max(6.0f, (float) (t.radius() / 14.0)));
     }
 
     public float titlePx() {
-        return Math.min(style.fontPx, Math.max(7.0f, (float) (t.radius() / 18.0)));
+        return Math.min(style.fontPx, Math.max(8.0f, (float) (t.radius() / 10.0)));
     }
 
     public static String fmt(double v) {

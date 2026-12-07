@@ -57,10 +57,10 @@ public class RectPlot {
     private boolean showGrid = true;
     private int xTicks = 5;
     private int yTicks = 5;
-    private double leftMargin = 48;
+    private double leftMargin = 50;
     private double rightMargin = 12;
-    private double topMargin = 26;
-    private double bottomMargin = 34;
+    private double topMargin = 36;
+    private double bottomMargin = 38;
 
     public RectPlot(NTxRendererContext ctx, NTxBounds2D bounds) {
         this.ctx = ctx;
@@ -128,6 +128,11 @@ public class RectPlot {
         if (bounds.widthX() <= 20 || bounds.widthY() <= 20) {
             return;
         }
+        Color bg = ChartProps.color(ctx, "bg", new Color(0x0F121C), new Color(0xFFFFFF));
+        if (bg != null) {
+            g.setPaint(bg);
+            g.fillRect(bounds.minX(), bounds.minY(), bounds.widthX(), bounds.widthY());
+        }
         double x0 = bounds.minX() + leftMargin;
         double x1 = bounds.maxX() - rightMargin;
         double y0 = bounds.minY() + topMargin;
@@ -147,12 +152,13 @@ public class RectPlot {
         Color axis = style.axisColor;
         Color grid = ChartProps.alpha(style.mutedColor, 90);
         Color text = style.textColor;
-        float fs = Math.max(7, Math.min(style.labelPx, (float) ((y1 - y0) / 22.0)));
+        float fs = Math.max(7, Math.min(style.labelPx, (float) ((y1 - y0) / 20.0)));
 
         if (title != null && !title.trim().isEmpty()) {
-            g.setFont(font(Font.BOLD, fs * 1.05f));
+            float tfs = style.fontPx * 0.95f;
+            g.setFont(font(Font.BOLD, tfs));
             g.setPaint(text);
-            g.drawString(title, bounds.minX() + 4, bounds.minY() + fs + 2);
+            g.drawString(title, bounds.minX() + 4, bounds.minY() + tfs + 2);
         }
         // axes
         g.setPaint(axis);
@@ -161,7 +167,7 @@ public class RectPlot {
         g.drawLine(x0, y0, x0, y1);
 
         // grid + ticks
-        g.setFont(font(Font.PLAIN, fs * 0.85f));
+        g.setFont(font(Font.PLAIN, fs * 0.95f));
         for (int i = 0; i <= xTicks; i++) {
             double xv = xMin + (xMax - xMin) * i / xTicks;
             double px = mapX(xv, x0, x1);
@@ -176,7 +182,9 @@ public class RectPlot {
             g.setPaint(text);
             String s = fmt(xv);
             double w = g.getFontMetrics().stringWidth(s);
-            g.drawString(s, px - w / 2.0, y1 + fs + 4);
+            double tx = px - w / 2.0;
+            tx = Math.max(bounds.minX() + 1, Math.min(tx, bounds.maxX() - 1 - w));
+            g.drawString(s, (float) tx, y1 + fs + 4);
         }
         for (int i = 0; i <= yTicks; i++) {
             double yv = yMin + (yMax - yMin) * i / yTicks;
@@ -195,15 +203,16 @@ public class RectPlot {
             g.drawString(s, x0 - 5 - w, py + fs * 0.35);
         }
         if (xLabel != null && !xLabel.isEmpty()) {
-            g.setFont(font(Font.PLAIN, fs * 0.9f));
+            g.setFont(font(Font.PLAIN, fs));
             g.setPaint(text);
             double w = g.getFontMetrics().stringWidth(xLabel);
-            g.drawString(xLabel, (x0 + x1) / 2.0 - w / 2.0, y1 + fs * 2.2);
+            g.drawString(xLabel, (x0 + x1) / 2.0 - w / 2.0, y1 + fs * 2.4);
         }
         if (yLabel != null && !yLabel.isEmpty()) {
-            g.setFont(font(Font.PLAIN, fs * 0.9f));
+            g.setFont(font(Font.PLAIN, fs));
             g.setPaint(text);
-            g.drawString(yLabel, x0, y0 - 3);
+            double w = g.getFontMetrics().stringWidth(yLabel);
+            g.drawString(yLabel, x1 - w, y0 - fs * 0.35);
         }
 
         // series

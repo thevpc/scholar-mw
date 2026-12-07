@@ -76,7 +76,7 @@ public final class SmithStyle {
         Builder b = new Builder();
         b.light = light;
         // light palette (default, because the course slides are on a white page)
-        Color L_BG = null;
+        Color L_BG = new Color(0xFFFFFF);
         Color L_OUTER = new Color(0x263238);
         Color L_R = new Color(0x546E7A);
         Color L_X = new Color(0x78909C);
@@ -134,11 +134,11 @@ public final class SmithStyle {
         b.gridWidth = (float) ChartProps.dbl(ctx, "grid-width", 0.8);
         b.highlightWidth = (float) ChartProps.dbl(ctx, "highlight-width", 2.4);
         b.curveWidth = (float) ChartProps.dbl(ctx, "curve-width", 1.8);
-        double fs = ChartProps.dbl(ctx, "font-size", Math.max(9, 10));
+        double fs = ChartProps.fontSize(ctx, 10.0);
         b.fontPx = (float) fs;
-        b.labelPx = (float) ChartProps.dbl(ctx, "label-size", Math.max(7, fs * 0.78));
-        b.scalePx = (float) ChartProps.dbl(ctx, "scale-size", Math.max(7, fs * 0.72));
-        b.markerSize = (float) ChartProps.dbl(ctx, "marker-size", Math.max(3, fs * 0.42));
+        b.labelPx = (float) ChartProps.dbl(ctx, "label-size", Math.max(6, fs * 0.80));
+        b.scalePx = (float) ChartProps.dbl(ctx, "scale-size", Math.max(5, fs * 0.68));
+        b.markerSize = (float) ChartProps.dbl(ctx, "marker-size", Math.max(3, fs * 0.38));
         b.dashLength = (float) ChartProps.dbl(ctx, "dash-length", 5.0);
         return new SmithStyle(b);
     }

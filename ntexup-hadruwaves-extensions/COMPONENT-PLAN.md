@@ -51,3 +51,15 @@ the math is non-trivial.
 ## Implementation order
 
 P0 → P1 → P2, one component at a time, commit per component/group.
+
+## Post-review visual fixes (2026-12-07)
+
+- [x] Light-theme support on `link-budget`, `antenna-efficiency-gain`,
+  `antenna-polarization`, `patch-antenna`; showcase pages 40–43 switched to
+  `theme:"light"` so they are readable on the white template.
+- [x] Relative font sizing: `ChartProps.fontSize` accepts `%P`/absolute values
+  and applies a component-size readability floor; all chart showcase pages use
+  `font-size:2%P`; Smith-chart and rectangular-plot labels enlarged.
+- [x] `antenna-3d-pattern` redesigned as a filled, depth-sorted 270° cutaway
+  surface of revolution (correct dipole/array geometry) + 2D polar-cut inset.
+- [x] Load-pull contour labels moved to a corner legend to avoid overlap.

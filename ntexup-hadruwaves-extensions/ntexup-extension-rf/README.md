@@ -54,6 +54,16 @@ smith-chart(mode:"zy" outer-scales:"all" show-vswr-scale:true)
 | `bg`, `outer-color`, `r-color`, `x-color`, `g-color`, `b-color`, `label-color`, `scale-color`, `axis-color`, `text-color`, `point-color`, `curve-color`, `highlight-color`, `accent-color`, `muted-color`, `auxiliary-color`, `forbidden-color` | theme | every colour |
 | `outer-width`, `grid-width`, `highlight-width`, `curve-width`, `font-size`, `label-size`, `scale-size`, `marker-size`, `dash-length` | — | strokes/fonts |
 
+`font-size` accepts absolute values (`11`) or ntexup relative units (`2%P`).
+Builders clamp the resolved size to a readability floor derived from the
+component box (about 5% of the shorter side, capped at 16 units), so a small
+relative value in a narrow grid cell cannot make a chart unreadable.
+`label-size` and `scale-size` override the individual chart label classes.
+
+Charts default to `theme:"light"` to match the white slide template; pass
+`theme:"dark"` (and optionally `bg`) for the RF-instrument look. Antenna
+schematic components accept the same `theme` / `text-color` / `bg` properties.
+
 Rendering uses **polylines only** for arcs (analytic circle/clip intersection,
 0.2 px sagitta); `drawArc` is intentionally not used because its backend version
 is integer-quantized.
@@ -241,9 +251,10 @@ hadruwaves-smith(touchstone:"data/export.s1p" parameter:"S11")
 
 * Gain circles use the standard **unilateral** approximation (S12 = 0); the
   component title says so.
-* `antenna-3d-pattern` draws a rotationally symmetric wireframe surface of the
-  linear-array/dipole far field; it is a teaching visualization, not a full
-  spherical measurement renderer.
+* `antenna-3d-pattern` draws the rotationally symmetric far field as a filled,
+  depth-sorted 270° cutaway surface of revolution around the array axis, with a
+  small polar-cut inset for the exact lobe shape. It is a teaching visualization,
+  not a full spherical measurement renderer.
 * `antenna-mutual-coupling` and `antenna-efficiency-gain` are first-order
   analytical models; replace them with a MoM/Touchstone sweep when available.
 * `hadruwaves-smith` consumes a Hadruwaves/VNA Touchstone or CSV export; it does

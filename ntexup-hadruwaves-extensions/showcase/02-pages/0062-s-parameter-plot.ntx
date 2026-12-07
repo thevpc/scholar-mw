@@ -5,9 +5,9 @@ agenda-slide(title:"S-parameters — rectangular view"){
                 "*": {margin:1.0}
             }
             s-parameter-plot(touchstone:"data/example-s11.s1p", parameter:"S11",
-                mode:"db", title:"S11 magnitude", markers:true, font-size:11)
+                mode:"db", title:"S11 magnitude", markers:true, font-size:2%P)
             s-parameter-plot(touchstone:"data/example-s11.s1p", parameter:"S11",
-                mode:"phase", title:"S11 phase", font-size:11)
+                mode:"phase", title:"S11 phase", font-size:2%P)
         }
     }
 }

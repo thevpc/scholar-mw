@@ -65,7 +65,7 @@ public class PatchAntennaBuilder implements NTxNodeBuilder {
         Color patch = Props.color(rc, "patch-color", new Color(0xFFD700), new Color(0xD32F2F));
         Color feed = Props.color(rc, "feed-color", new Color(0xFFD700), new Color(0xB71C1C));
         Color text = Props.color(rc, "text-color", Color.WHITE, new Color(0x263238));
-        int fs = (int) Math.max(8, Props.dbl(rc, "font-size", 10));
+        int fs = (int) Math.max(8, Props.fontSize(rc, 10));
         NTxGraphics g = rc.graphics();
 
         if (title != null && !title.isEmpty()) {

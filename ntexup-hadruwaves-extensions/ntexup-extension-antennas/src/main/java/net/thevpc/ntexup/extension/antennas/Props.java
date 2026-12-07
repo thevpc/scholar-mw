@@ -17,6 +17,10 @@ final class Props {
     private Props() {
     }
 
+    static double fontSize(NTxRendererContext ctx, double def) {
+        return net.thevpc.ntexup.extension.rf.chart.ChartProps.fontSize(ctx, def);
+    }
+
     static double dbl(NTxRendererContext ctx, String name, double def) {
         return NTxValue.of(ctx.computePropertyValue(name).orNull()).asDouble().orElse(def);
     }

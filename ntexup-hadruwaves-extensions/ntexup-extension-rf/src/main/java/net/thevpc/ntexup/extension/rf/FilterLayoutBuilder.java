@@ -59,7 +59,7 @@ public class FilterLayoutBuilder implements NTxNodeBuilder {
         Color element = ChartProps.color(rc, "element-color", new Color(0xCE93D8), new Color(0x8E24AA));
         Color text = ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238));
         Color ground = ChartProps.color(rc, "ground-color", new Color(0xB0BEC5), new Color(0x546E7A));
-        int fs = (int) Math.max(8, ChartProps.dbl(rc, "font-size", 10));
+        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 10));
         NTxGraphics g = rc.graphics();
         if (title != null && !title.isEmpty()) {
             g.setFont(new Font("SansSerif", Font.BOLD, fs));

@@ -5,7 +5,7 @@ agenda-slide(title:"Smith chart — points, arcs, loci"){
                 "*": {margin:1.0}
             }
             smith-chart(size:(100,100), mode:"zy", grid:"standard",
-                title:"Layers", outer-scales:"wtg", font-size:9) {
+                title:"Layers", outer-scales:"wtg", font-size:2%P) {
                 smith-point(zn:"2+j1", label:"Z_L", name:"ZL", marker:"square")
                 smith-line-move(from:"ZL", d:0.152, toward:"generator", name:"Y1")
                 smith-circle(kind:"vswr", value:2.5, dashed:true)
@@ -14,7 +14,7 @@ agenda-slide(title:"Smith chart — points, arcs, loci"){
                 smith-shunt(from:"S1", b:-0.5, name:"S2", color:"#8e24aa")
             }
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"Frequency locus", outer-scales:"wtg", font-size:9) {
+                title:"Frequency locus", outer-scales:"wtg", font-size:2%P) {
                 smith-curve(kind:"z",
                     data:"50+j0;50+j50;100+j30;25-j20;10-j10",
                     marker-every:1, marker-labels:true,

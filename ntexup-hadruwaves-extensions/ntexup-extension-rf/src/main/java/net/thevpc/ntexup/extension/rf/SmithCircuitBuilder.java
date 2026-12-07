@@ -65,7 +65,7 @@ public class SmithCircuitBuilder implements NTxNodeBuilder {
         Color text = ChartProps.color(rc, "text-color", style.textColor, style.textColor);
         Color ground = ChartProps.color(rc, "ground-color", new Color(0xB0BEC5), new Color(0x546E7A));
         float lw = (float) ChartProps.dbl(rc, "line-width", 2.0);
-        int fs = (int) Math.max(8, ChartProps.dbl(rc, "font-size", 11));
+        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 11));
         boolean labels = ChartProps.bool(rc, "show-labels", true);
         String title = ChartProps.string(rc, "title", null);
         String kind = ChartProps.string(rc, "kind", "single-stub").trim().toLowerCase(java.util.Locale.ROOT);

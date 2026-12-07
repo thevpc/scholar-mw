@@ -56,7 +56,7 @@ public class DirectionalCouplerBuilder implements NTxNodeBuilder {
         Color line = ChartProps.color(rc, "line-color", new Color(0xDCE6F5), new Color(0x263238));
         Color box = ChartProps.color(rc, "box-color", new Color(0x64B5F6), new Color(0xBBDEFB));
         Color text = ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238));
-        int fs = (int) Math.max(8, ChartProps.dbl(rc, "font-size", 10));
+        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 10));
         NTxGraphics g = rc.graphics();
         if (title != null && !title.isEmpty()) {
             g.setFont(new Font("SansSerif", Font.BOLD, fs));

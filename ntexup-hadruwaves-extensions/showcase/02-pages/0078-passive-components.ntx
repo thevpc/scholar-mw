@@ -5,9 +5,9 @@ agenda-slide(title:"Passive microwave components"){
                 "*": {margin:1.0}
             }
             directional-coupler(coupling:10, directivity:20, isolation:30,
-                title:"10 dB directional coupler", theme:"light", font-size:11)
+                title:"10 dB directional coupler", theme:"light", font-size:2%P)
             wilkinson(n:2, z0:50, freq:2.4e9,
-                title:"2-way Wilkinson divider", theme:"light", font-size:11)
+                title:"2-way Wilkinson divider", theme:"light", font-size:2%P)
         }
     }
 }

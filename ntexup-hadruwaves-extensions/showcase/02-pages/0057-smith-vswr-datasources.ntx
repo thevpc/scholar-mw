@@ -5,9 +5,9 @@ agenda-slide(title:"VSWR rotation and frequency loci"){
                 "*": {margin:1.0}
             }
             smith-vswr-demo(size:(100,100), znL:"2+j1", d-start:0, d-stop:0.5,
-                period:8, loop:true, title:"VSWR rotation", font-size:9)
+                period:8, loop:true, title:"VSWR rotation", font-size:2%P)
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"RLC series locus", outer-scales:"wtg", font-size:9) {
+                title:"RLC series locus", outer-scales:"wtg", font-size:2%P) {
                 smith-curve(source:"rlc-series", r:10, l:5e-9, c:2e-12,
                     freq-start:1e9, freq-stop:3e9, freq-count:81,
                     gradient:true, color-start:"#1565c0", color-end:"#f57c00",

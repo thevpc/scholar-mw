@@ -92,7 +92,7 @@ public class StandingWaveBuilder implements NTxNodeBuilder {
             rc.graphics().setFont(new java.awt.Font(
                     ChartProps.string(rc, "font-family", "SansSerif"),
                     java.awt.Font.PLAIN,
-                    (int) Math.max(7, ChartProps.dbl(rc, "font-size", 10))));
+                    (int) Math.max(7, ChartProps.fontSize(rc, 10))));
             rc.graphics().setPaint(ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238)));
             String s = "VSWR = " + RectPlot.fmt(vswr) + "   |\u0393| = " + RectPlot.fmt(ga)
                     + "   return loss = " + RectPlot.fmt(SmithConversions.returnLossDb(ga)) + " dB";

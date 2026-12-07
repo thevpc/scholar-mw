@@ -80,7 +80,7 @@ public class RadarRangeBuilder implements NTxNodeBuilder {
                 .add("SNR", xs, ys, color, (float) ChartProps.dbl(rc, "line-width", 1.8), false, false)
                 .draw();
         rc.graphics().setFont(new Font("SansSerif", Font.PLAIN, (int) Math.max(8,
-                ChartProps.dbl(rc, "font-size", 10))));
+                ChartProps.fontSize(rc, 10))));
         rc.graphics().setPaint(ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238)));
         rc.graphics().drawString(String.format(java.util.Locale.ROOT,
                 "R_max = %.3g m (SNR_min = %.1f dB)", rmax, snrMin), b.minX() + 58, b.maxY() - 5);

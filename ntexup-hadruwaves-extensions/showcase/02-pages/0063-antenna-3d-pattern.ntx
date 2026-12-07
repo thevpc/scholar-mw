@@ -4,10 +4,11 @@ agenda-slide(title:"Antenna far field — 3D pattern"){
             styles:{
                 "*": {margin:1.0}
             }
-            antenna-3d-pattern(n:8, d-lambda:0.5, steering:0, element-pattern:"dipole",
-                title:"Broadside array", font-size:10, theme:"light")
-            antenna-3d-pattern(n:8, d-lambda:0.5, steering:25, element-pattern:"dipole",
-                rotate-z:55, title:"Steered array", font-size:10, theme:"light")
+            antenna-3d-pattern(n:1, element-pattern:"dipole",
+                title:"Half-wave dipole (donut)", font-size:2%P, theme:"light")
+            antenna-3d-pattern(n:8, d-lambda:0.5, steering:20, element-pattern:"dipole",
+                taper:"chebyshev", chebyshev-sll:-25, db-floor:-25,
+                title:"8-element array (steered 20°)", font-size:2%P, theme:"light")
         }
     }
 }

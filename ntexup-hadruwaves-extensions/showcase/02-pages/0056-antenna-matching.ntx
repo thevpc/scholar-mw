@@ -5,9 +5,9 @@ agenda-slide(title:"Antenna impedance → matching network"){
                 "*": {margin:1.0}
             }
             antenna-smith(size:(100,100), length:0.5, show-match:false,
-                title:"Half-wave dipole", font-size:9)
+                title:"Half-wave dipole", font-size:2%P)
             smith-single-stub(size:(100,100), zL:"73", stub:"short",
-                solution:1, title:"Matched to 50 Ω", font-size:9)
+                solution:1, title:"Matched to 50 Ω", font-size:2%P)
         }
     }
 }

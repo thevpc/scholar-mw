@@ -58,7 +58,7 @@ public class WilkinsonBuilder implements NTxNodeBuilder {
         Color branch = ChartProps.color(rc, "branch-color", new Color(0x64B5F6), new Color(0x1565C0));
         Color resistor = ChartProps.color(rc, "resistor-color", new Color(0xFFD700), new Color(0xD32F2F));
         Color text = ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238));
-        int fs = (int) Math.max(8, ChartProps.dbl(rc, "font-size", 10));
+        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 10));
         NTxGraphics g = rc.graphics();
         if (title != null && !title.isEmpty()) {
             g.setFont(new Font("SansSerif", Font.BOLD, fs));

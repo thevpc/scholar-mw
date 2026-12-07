@@ -6,9 +6,9 @@ agenda-slide(title:"Antenna impedance on the Smith chart"){
             }
             antenna-smith(size:(100,100), length-start:0.35, length-stop:1.2,
                 length-count:41, design-length:0.5, show-match:true,
-                title:"Dipole Z(L)", font-size:9)
+                title:"Dipole Z(L)", font-size:2%P)
             antenna-input-impedance(size:(100,100), length:0.5, design-freq:1e9,
-                freq-start:0.8e9, freq-stop:1.2e9, freq-count:9, font-size:9)
+                freq-start:0.8e9, freq-stop:1.2e9, freq-count:9, font-size:2%P)
         }
     }
 }

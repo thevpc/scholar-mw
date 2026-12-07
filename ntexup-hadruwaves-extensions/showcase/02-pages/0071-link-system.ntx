@@ -5,13 +5,13 @@ agenda-slide(title:"Link budget, Friis and radar range"){
                 "*": {margin:0.8}
             }
             link-budget(ptx:20, gtx:6, grx:2, freq:2.4e9, distance:1000,
-                margin-required:10, title:"2.4 GHz link", font-size:10)
+                margin-required:10, title:"2.4 GHz link", theme:"light", font-size:2%P)
             friis(ptx:20, gtx:6, grx:2, freq:2.4e9,
                 distance-start:1, distance-stop:2000,
-                title:"Received power", font-size:10)
+                title:"Received power", font-size:2%P)
             radar-range(ptx:60, gtx:30, grx:30, freq:10e9, rcs:1,
                 bandwidth:1e6, nf:3, snr-min:13,
-                title:"Radar range", font-size:10)
+                title:"Radar range", font-size:2%P)
         }
     }
 }

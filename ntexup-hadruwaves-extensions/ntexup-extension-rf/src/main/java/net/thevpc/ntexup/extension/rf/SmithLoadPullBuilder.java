@@ -67,11 +67,16 @@ public class SmithLoadPullBuilder implements NTxNodeBuilder {
         for (int i = 0; i < values.length; i++) {
             double r = maxR * (i + 1) / values.length;
             p.drawCircleClipped(center.re(), center.im(), r, color, lw, dashed, model.gammaMax);
-            if (ChartProps.bool(rc, "label", true)) {
+        }
+        // compact legend in the free bottom-left corner (inside the component bounds)
+        if (ChartProps.bool(rc, "label", true)) {
+            float lfs = (float) ChartProps.dbl(rc, "label-size", style.labelPx * 0.9f);
+            Color lc = LayerSupport.color(rc, "label-color", style.textColor);
+            for (int i = 0; i < values.length; i++) {
                 String text = ("pae".equalsIgnoreCase(kind) ? "PAE " : "P ") + fmt(values[i]) + " dB";
-                p.drawTextAbsolute(p.transform().localX(center.re() + r), p.transform().localY(center.im()),
-                        text, "left", 3, 0, LayerSupport.color(rc, "label-color", style.textColor),
-                        (float) ChartProps.dbl(rc, "label-size", style.labelPx * 0.85f));
+                p.drawTextAbsolute(b.minX() + 12,
+                        b.maxY() - 12 - (values.length - 1 - i) * lfs * 1.4,
+                        text, "left", 0, 0, lc, lfs);
             }
         }
         NTxRenderDump dump = rc.renderDump().orNull();

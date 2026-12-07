@@ -85,7 +85,7 @@ public class RfBudgetBuilder implements NTxNodeBuilder {
         Color muted = ChartProps.color(rc, "muted-color", new Color(0xB0BEC5), new Color(0x546E7A));
         Color gc = ChartProps.color(rc, "gain-color", new Color(0x64B5F6), new Color(0x1565C0));
         Color nc = ChartProps.color(rc, "nf-color", new Color(0xFFD700), new Color(0xD32F2F));
-        int fs = (int) Math.max(8, ChartProps.dbl(rc, "font-size", 10));
+        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 10));
         NTxGraphics gfx = rc.graphics();
         String title = ChartProps.string(rc, "title", "RF budget");
         gfx.setFont(new Font("SansSerif", Font.BOLD, (int) (fs * 1.1)));

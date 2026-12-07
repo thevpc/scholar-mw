@@ -5,13 +5,13 @@ agenda-slide(title:"Smith chart — scales, grids and themes"){
                 "*": {margin:1.2}
             }
             smith-chart(size:(100,100), mode:"z", grid:"coarse",
-                title:"Coarse + VSWR scale", show-vswr-scale:true, font-size:9)
+                title:"Coarse + VSWR scale", show-vswr-scale:true, font-size:2%P)
             smith-chart(size:(100,100), mode:"zy", grid:"fine",
-                title:"Fine immittance grid", outer-scales:"wtg,wtl", font-size:9)
+                title:"Fine immittance grid", outer-scales:"wtg,wtl", font-size:2%P)
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"Dark theme", theme:"dark", outer-scales:"all", font-size:9)
+                title:"Dark theme", theme:"dark", outer-scales:"all", font-size:2%P)
             smith-chart(size:(100,100), mode:"z", grid:"none",
-                title:"No grid", show-real-axis:true, outer-scales:"none", font-size:9)
+                title:"No grid", show-real-axis:true, outer-scales:"none", font-size:2%P)
         }
     }
 }

@@ -75,7 +75,7 @@ public class AntennaInputImpedanceBuilder implements NTxNodeBuilder {
                 new Color(0x0F121C), new Color(0xF7F9FC));
         rc.graphics().setPaint(bg);
         rc.graphics().fillRect(b.minX(), b.minY(), b.widthX(), b.widthY());
-        int fs = (int) Math.max(8, net.thevpc.ntexup.extension.rf.chart.ChartProps.dbl(rc, "font-size", 11));
+        int fs = (int) Math.max(8, net.thevpc.ntexup.extension.rf.chart.ChartProps.fontSize(rc, 11));
         double x = b.minX() + 8;
         double y = b.minY() + fs + 4;
         rc.graphics().setFont(new Font("SansSerif", Font.BOLD, fs));

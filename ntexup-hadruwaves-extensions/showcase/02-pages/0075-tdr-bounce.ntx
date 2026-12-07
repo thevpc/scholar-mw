@@ -5,11 +5,11 @@ agenda-slide(title:"TDR and bounce diagram"){
                 "*": {margin:0.8}
             }
             tdr(zl:"open", length:0.3, rise-time:0.05, mode:"step",
-                title:"TDR step (open)", font-size:10)
+                title:"TDR step (open)", font-size:2%P)
             tdr(zl:"open", length:0.3, rise-time:0.05, mode:"impulse",
-                title:"TDR impulse (open)", font-size:10)
+                title:"TDR impulse (open)", font-size:2%P)
             bounce-diagram(gamma-s:"0.2", gamma-l:"-0.5", length:0.3, bounces:4,
-                title:"Bounce diagram", font-size:10)
+                title:"Bounce diagram", font-size:2%P)
         }
     }
 }

@@ -5,11 +5,11 @@ agenda-slide(title:"Propagation — Fresnel zone and two-ray model"){
                 "*": {margin:0.8}
             }
             fresnel-zone(distance:1000, freq:2.4e9, tx-height:30, rx-height:2,
-                obstruction:4, title:"Clear path", theme:"light", font-size:10)
+                obstruction:4, title:"Clear path", theme:"light", font-size:2%P)
             fresnel-zone(distance:1000, freq:2.4e9, tx-height:30, rx-height:2,
-                obstruction:12, title:"Obstructed path", theme:"light", font-size:10)
+                obstruction:12, title:"Obstructed path", theme:"light", font-size:2%P)
             ray-tracing-2d(distance:100, tx-height:20, rx-height:2,
-                reflection-coefficient:-1, title:"Two-ray", theme:"light", font-size:10)
+                reflection-coefficient:-1, title:"Two-ray", theme:"light", font-size:2%P)
         }
     }
 }
