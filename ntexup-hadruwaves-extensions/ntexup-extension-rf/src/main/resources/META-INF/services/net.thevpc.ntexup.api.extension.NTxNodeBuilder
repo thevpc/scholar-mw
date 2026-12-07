@@ -24,3 +24,6 @@ net.thevpc.ntexup.extension.rf.StriplineBuilder
 net.thevpc.ntexup.extension.rf.CoaxBuilder
 net.thevpc.ntexup.extension.rf.FilterResponseBuilder
 net.thevpc.ntexup.extension.rf.FilterLayoutBuilder
+net.thevpc.ntexup.extension.rf.LinkBudgetBuilder
+net.thevpc.ntexup.extension.rf.FriisBuilder
+net.thevpc.ntexup.extension.rf.RadarRangeBuilder

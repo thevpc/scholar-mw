@@ -25,9 +25,9 @@ the math is non-trivial.
 - [x] `filter-response` — Butterworth/Chebyshev low/high/band response.
 - [x] `filter-layout` — stub / LC ladder schematic.
 - [x] `patch-antenna` — parametric patch top view + dimensions.
-- [ ] `link-budget` — TX/RX link budget table and margin.
-- [ ] `friis` — free-space path loss vs distance.
-- [ ] `radar-range` — radar equation range/power plot.
+- [x] `link-budget` — TX/RX link budget table and margin.
+- [x] `friis` — free-space path loss vs distance.
+- [x] `radar-range` — radar equation range/power plot.
 - [ ] `antenna-efficiency-gain` — efficiency / realized gain vs frequency or length.
 - [ ] `antenna-polarization` — polarization ellipse, axial ratio, Poincaré view.
 
