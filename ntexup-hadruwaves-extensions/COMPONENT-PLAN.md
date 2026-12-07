@@ -37,8 +37,8 @@ the math is non-trivial.
 - [x] `smith-q-circle` — constant-Q arcs/circles.
 - [x] `tdr` — time-domain reflectometry step/impulse trace.
 - [x] `bounce-diagram` — lattice/bounce diagram for transients.
-- [ ] `rf-budget` — NF/gain/IP3/P1dB cascade table and bars.
-- [ ] `antenna-mutual-coupling` — S21 vs spacing and coupling heatmap.
+- [x] `rf-budget` — NF/gain/IP3/P1dB cascade table and bars.
+- [x] `antenna-mutual-coupling` — S21 vs spacing and coupling heatmap.
 - [ ] `fresnel-zone` — Fresnel ellipse / clearance diagram.
 - [ ] `ray-tracing-2d` — 2D rays with ground reflection.
 - [ ] `directional-coupler` — schematic + coupling/isolation table.

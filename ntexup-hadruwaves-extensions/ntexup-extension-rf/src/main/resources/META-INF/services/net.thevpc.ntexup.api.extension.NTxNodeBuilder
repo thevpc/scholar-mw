@@ -31,3 +31,4 @@ net.thevpc.ntexup.extension.rf.SmithLoadPullBuilder
 net.thevpc.ntexup.extension.rf.SmithQCircleBuilder
 net.thevpc.ntexup.extension.rf.TdrBuilder
 net.thevpc.ntexup.extension.rf.BounceDiagramBuilder
+net.thevpc.ntexup.extension.rf.RfBudgetBuilder

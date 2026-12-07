@@ -13,3 +13,4 @@ net.thevpc.ntexup.extension.antennas.Antenna3DPatternBuilder
 net.thevpc.ntexup.extension.antennas.PatchAntennaBuilder
 net.thevpc.ntexup.extension.antennas.AntennaEfficiencyGainBuilder
 net.thevpc.ntexup.extension.antennas.AntennaPolarizationBuilder
+net.thevpc.ntexup.extension.antennas.AntennaMutualCouplingBuilder
