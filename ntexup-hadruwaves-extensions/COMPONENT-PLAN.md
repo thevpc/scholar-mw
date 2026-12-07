@@ -33,8 +33,8 @@ the math is non-trivial.
 
 ## P2 — advanced / specialised
 
-- [ ] `smith-load-pull` — load-pull power/PAE contours.
-- [ ] `smith-q-circle` — constant-Q arcs/circles.
+- [x] `smith-load-pull` — load-pull power/PAE contours.
+- [x] `smith-q-circle` — constant-Q arcs/circles.
 - [ ] `tdr` — time-domain reflectometry step/impulse trace.
 - [ ] `bounce-diagram` — lattice/bounce diagram for transients.
 - [ ] `rf-budget` — NF/gain/IP3/P1dB cascade table and bars.

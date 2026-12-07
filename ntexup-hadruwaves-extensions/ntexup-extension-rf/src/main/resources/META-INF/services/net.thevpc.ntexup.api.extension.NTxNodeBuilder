@@ -27,3 +27,5 @@ net.thevpc.ntexup.extension.rf.FilterLayoutBuilder
 net.thevpc.ntexup.extension.rf.LinkBudgetBuilder
 net.thevpc.ntexup.extension.rf.FriisBuilder
 net.thevpc.ntexup.extension.rf.RadarRangeBuilder
+net.thevpc.ntexup.extension.rf.SmithLoadPullBuilder
+net.thevpc.ntexup.extension.rf.SmithQCircleBuilder
