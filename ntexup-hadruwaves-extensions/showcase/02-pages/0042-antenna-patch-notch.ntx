@@ -103,3 +103,4 @@ content-slide(title:"Upper 6 GHz Inset-Fed Patch Antenna Geometry"){
                 line(from:(box_w/2 + 2mm, -11mm, -h), to:(box_w/2 + 2mm, -11mm, 0), label:{text:"h", offset:(50, 1%P, 0)})
     }
 }
+}
