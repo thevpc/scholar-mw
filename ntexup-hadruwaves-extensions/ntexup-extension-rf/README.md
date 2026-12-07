@@ -160,7 +160,7 @@ dump/print output.
 ### `smith-single-stub`
 
 Inputs: `z`, `zn`, `y`, `yn` (aliases `z-l`, `zn-l`, `y-l`, `yn-l`),
-`stub` (`short`/`open`), `position` (`shunt`/`series`), `solution` (1/2),
+`stub` (`short`/`open`), `stub-position` (`shunt`/`series`), `solution` (1/2),
 `show-both`. Steps: load → (admittance grid for shunt) → rotate to the
 `g/r = 1` circle → add the stub → matched. Shows `d`, `b`/`x`, stub length and
 final VSWR.

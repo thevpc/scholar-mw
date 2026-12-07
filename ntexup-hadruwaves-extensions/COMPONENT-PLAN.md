@@ -8,7 +8,7 @@ the math is non-trivial.
 ## P0 — highest teaching value
 
 - [x] `smith-zoom` — zoomed inset of a chart region, with named points/curves.
-- [ ] `smith-circuit` — line + stub / L-network physical schematic panel.
+- [x] `smith-circuit` — line + stub / L-network physical schematic panel.
 - [ ] `standing-wave` — |V(z)| / |I(z)|, VSWR, minima/maxima on a line.
 - [ ] `s-parameter-plot` — rectangular S11/S21 dB/phase from Touchstone/CSV.
 - [ ] `antenna-3d-pattern` — 3D gain surface (wireframe/shaded) from array/dipole.

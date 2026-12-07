@@ -1,0 +1,18 @@
+agenda-slide(title:"Matching networks — physical schematics"){
+    body{
+        grid((2,2)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-circuit(kind:"single-stub", d:0.152, l:0.152, stub:"short",
+                stub-position:"shunt", title:"Single shunt stub", font-size:11)
+            smith-circuit(kind:"double-stub", d:0.10, s:0.125, l1:0.12, l2:0.18,
+                stub:"short", title:"Double stub", font-size:11)
+            smith-circuit(kind:"quarter-wave", zt:70.71,
+                title:"Quarter-wave transformer", font-size:11)
+            smith-circuit(kind:"l-network", topology:"series-L+shunt-C",
+                value:5e-9, value2:2e-12, freq:1e9,
+                title:"L-network (series L + shunt C)", font-size:11)
+        }
+    }
+}

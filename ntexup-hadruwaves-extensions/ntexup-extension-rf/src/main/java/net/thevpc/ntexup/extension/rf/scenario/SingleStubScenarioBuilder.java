@@ -28,7 +28,7 @@ public class SingleStubScenarioBuilder extends AbstractScenarioBuilder {
 
     @Override
     protected String[] specificParams() {
-        return new String[]{"z-l", "zn-l", "y-l", "yn-l", "stub", "position", "solution", "show-both"};
+        return new String[]{"z-l", "zn-l", "y-l", "yn-l", "stub", "stub-position", "solution", "show-both"};
     }
 
     @Override

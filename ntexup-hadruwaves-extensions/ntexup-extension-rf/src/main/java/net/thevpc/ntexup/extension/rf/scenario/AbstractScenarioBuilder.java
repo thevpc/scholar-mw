@@ -108,7 +108,7 @@ abstract class AbstractScenarioBuilder implements NTxNodeBuilder {
     }
 
     protected MatchingSolvers.StubPosition position(NTxRendererContext rc) {
-        String s = ChartProps.string(rc, "position", "shunt");
+        String s = ChartProps.string(rc, "stub-position", "shunt");
         return "series".equalsIgnoreCase(s.trim())
                 ? MatchingSolvers.StubPosition.SERIES : MatchingSolvers.StubPosition.SHUNT;
     }

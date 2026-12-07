@@ -30,7 +30,7 @@ public class DoubleStubScenarioBuilder extends AbstractScenarioBuilder {
     @Override
     protected String[] specificParams() {
         return new String[]{"z-l", "zn-l", "y-l", "yn-l", "d1", "spacing", "s",
-                "stub", "position", "solution", "fix"};
+                "stub", "stub-position", "solution", "fix"};
     }
 
     @Override
