@@ -1,0 +1,13 @@
+agenda-slide(title:"Quarter-wave and L-network matching"){
+    body{
+        grid((2,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-quarter-wave(size:(100,100), zL:"100",
+                title:"Quarter-wave transformer", font-size:9)
+            smith-l-match(size:(100,100), zL:"100+j30", freq:2.4e9,
+                title:"L-network", font-size:9)
+        }
+    }
+}

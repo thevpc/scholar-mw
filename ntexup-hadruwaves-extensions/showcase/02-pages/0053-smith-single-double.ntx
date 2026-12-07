@@ -1,0 +1,13 @@
+agenda-slide(title:"Single and double stub matching"){
+    body{
+        grid((2,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-single-stub(size:(100,100), znL:"2", stub:"short",
+                solution:1, title:"Single shunt stub", font-size:9)
+            smith-double-stub(size:(100,100), ynL:"2+j1", d1:0.1, spacing:0.125,
+                title:"Double stub", font-size:9)
+        }
+    }
+}

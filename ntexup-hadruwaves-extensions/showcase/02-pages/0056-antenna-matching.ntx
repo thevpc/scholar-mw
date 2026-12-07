@@ -1,0 +1,13 @@
+agenda-slide(title:"Antenna impedance → matching network"){
+    body{
+        grid((2,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            antenna-smith(size:(100,100), length:0.5, show-match:false,
+                title:"Half-wave dipole", font-size:9)
+            smith-single-stub(size:(100,100), zL:"73", stub:"short",
+                solution:1, title:"Matched to 50 Ω", font-size:9)
+        }
+    }
+}

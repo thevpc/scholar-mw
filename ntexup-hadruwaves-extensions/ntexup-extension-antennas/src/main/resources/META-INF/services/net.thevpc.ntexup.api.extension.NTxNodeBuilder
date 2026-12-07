@@ -7,3 +7,5 @@ net.thevpc.ntexup.extension.antennas.FieldColorBarBuilder
 net.thevpc.ntexup.extension.antennas.FoldedDipoleBuilder
 net.thevpc.ntexup.extension.antennas.LoopAntennaBuilder
 net.thevpc.ntexup.extension.antennas.YagiUdaBuilder
+net.thevpc.ntexup.extension.antennas.AntennaSmithBuilder
+net.thevpc.ntexup.extension.antennas.AntennaInputImpedanceBuilder

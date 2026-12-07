@@ -12,6 +12,14 @@ public final class Complex2 {
         return new Complex2(re, 0);
     }
 
+    public double re() {
+        return re;
+    }
+
+    public double im() {
+        return im;
+    }
+
     public static Complex2 polar(double r, double a) {
         return new Complex2(r * Math.cos(a), r * Math.sin(a));
     }
