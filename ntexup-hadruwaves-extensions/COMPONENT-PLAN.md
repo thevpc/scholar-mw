@@ -10,7 +10,7 @@ the math is non-trivial.
 - [x] `smith-zoom` — zoomed inset of a chart region, with named points/curves.
 - [x] `smith-circuit` — line + stub / L-network physical schematic panel.
 - [x] `standing-wave` — |V(z)| / |I(z)|, VSWR, minima/maxima on a line.
-- [ ] `s-parameter-plot` — rectangular S11/S21 dB/phase from Touchstone/CSV.
+- [x] `s-parameter-plot` — rectangular S11/S21 dB/phase from Touchstone/CSV.
 - [ ] `antenna-3d-pattern` — 3D gain surface (wireframe/shaded) from array/dipole.
 - [ ] `hadruwaves-smith` — Hadruwaves/Touchstone/CSV export on a Smith chart.
 
