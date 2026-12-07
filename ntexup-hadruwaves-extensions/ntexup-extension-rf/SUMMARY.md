@@ -57,7 +57,7 @@ All requested vectors pass:
   analytic arc clipping, polygon/disk intersection and canonical circle
   centers.
 
-Total: **23 JUnit tests**, all green.
+Total: **25 JUnit tests**, all green.
 
 ### Visual validation
 
