@@ -19,9 +19,9 @@ the math is non-trivial.
 - [x] `smith-stability-circles` — source/load stability circles from S-params.
 - [x] `smith-gain-circles` — constant gain / MAG/MSG circles.
 - [x] `smith-noise-circles` — constant noise-figure circles.
-- [ ] `microstrip` — cross-section + Z0/εeff calculator.
-- [ ] `stripline` — cross-section + Z0 calculator.
-- [ ] `coax` — cross-section + Z0 calculator.
+- [x] `microstrip` — cross-section + Z0/εeff calculator.
+- [x] `stripline` — cross-section + Z0 calculator.
+- [x] `coax` — cross-section + Z0 calculator.
 - [ ] `filter-response` — Butterworth/Chebyshev low/high/band response.
 - [ ] `filter-layout` — stub / LC ladder schematic.
 - [ ] `patch-antenna` — parametric patch top view + dimensions.

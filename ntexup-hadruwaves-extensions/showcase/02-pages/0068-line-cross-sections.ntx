@@ -1,0 +1,15 @@
+agenda-slide(title:"Transmission-line cross-sections"){
+    body{
+        grid((3,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            microstrip(w:3.0, h:1.6, er:4.4, t:0.035,
+                title:"Microstrip", font-size:10)
+            stripline(w:2.0, h:1.6, er:4.4,
+                title:"Stripline", font-size:10)
+            coax(a:0.5, b:1.65, er:2.1,
+                title:"Coax", font-size:10)
+        }
+    }
+}

@@ -19,3 +19,6 @@ net.thevpc.ntexup.extension.rf.HadruwavesSmithBuilder
 net.thevpc.ntexup.extension.rf.SmithStabilityCirclesBuilder
 net.thevpc.ntexup.extension.rf.SmithGainCirclesBuilder
 net.thevpc.ntexup.extension.rf.SmithNoiseCirclesBuilder
+net.thevpc.ntexup.extension.rf.MicrostripBuilder
+net.thevpc.ntexup.extension.rf.StriplineBuilder
+net.thevpc.ntexup.extension.rf.CoaxBuilder
