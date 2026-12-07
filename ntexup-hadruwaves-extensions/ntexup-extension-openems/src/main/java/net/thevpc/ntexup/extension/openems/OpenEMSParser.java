@@ -31,6 +31,8 @@ public class OpenEMSParser {
         public double x2, y2, z2;
         public String name;
         public String type;
+        /** for a polygon node: its outline in the xy plane, mm; null for a box */
+        public List<double[]> outline;
 
         public OpenEMSBox(double x1, double y1, double z1, double x2, double y2, double z2, String name, String type) {
             this.x1 = Math.min(x1, x2);
@@ -576,29 +578,32 @@ public class OpenEMSParser {
                         double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY;
                         double minY = Double.POSITIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY;
                         double minZ = Double.POSITIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
+                        List<double[]> outline = new ArrayList<>();
                         for (NElement ptElem : arr.children()) {
-                            NTxNumberElement3 e = NTx3DUtils.resolveSize3D(ptElem, context);
+                            // in metres, like the box sizes: resolveSize3D keeps the deck's unit (mm here)
+                            // and the x1000 below wrote vertices 1000 times too far out
+                            NTxNumberElement3 e = NTx3DUtils.resolveSize3DSI(ptElem, context);
                             if (e != null) {
                                 double px = e.x.asDoubleValue().orElse(0.0) * 1000.0;
                                 double py = e.y.asDoubleValue().orElse(0.0) * 1000.0;
                                 double pz = e.z.asDoubleValue().orElse(0.0) * 1000.0;
+                                outline.add(new double[]{px, py});
                                 minX = Math.min(minX, px); maxX = Math.max(maxX, px);
                                 minY = Math.min(minY, py); maxY = Math.max(maxY, py);
                                 minZ = Math.min(minZ, pz); maxZ = Math.max(maxZ, pz);
                             }
                         }
                         if (minX <= maxX && minY <= maxY) {
-                            if (minZ == maxZ) {
-                                maxZ = minZ + 0.035;
+                            if (isGround || isSubstrate || isSource) {
+                                // these are read as boxes (port layout, domain edges); a bounding box would silently
+                                // change the structure, so a polygon here is refused
+                                throw new IllegalArgumentException("OpenEMS: polygon " + name + " is supported for antenna metal only, not for ground, substrate or source");
                             }
+                            // a flat polygon is a zero-thickness sheet, like a flat box; the outline is kept
+                            // (written as a CSXCAD Polygon), the bounding box only feeds the mesh and port layout
                             OpenEMSBox box = new OpenEMSBox(minX, minY, minZ, maxX, maxY, maxZ, name, nodeType);
-                            if (isGround) {
-                                info.groundBoxes.add(box);
-                            } else if (isSubstrate) {
-                                info.substrateBoxes.add(box);
-                            } else if (isSource) {
-                                info.sourceBoxes.add(box);
-                            } else if (isAntenna || (!hasExplicitAntenna && !isGround && !isSubstrate && minZ >= 0)) {
+                            box.outline = outline;
+                            if (isAntenna || (!hasExplicitAntenna && minZ >= 0)) {
                                 info.antennaBoxes.add(box);
                             }
                         }
@@ -791,6 +796,10 @@ public class OpenEMSParser {
         sb.append("      <Metal Name=\"antenna\">\n");
         sb.append("        <Primitives>\n");
         for (OpenEMSBox a : info.antennaBoxes) {
+            if (a.outline != null) {
+                appendPolygon(sb, a);
+                continue;
+            }
             sb.append(String.format(Locale.US, "          <Box Priority=\"10\"><P1 X=\"%.3f\" Y=\"%.3f\" Z=\"%.3f\" /><P2 X=\"%.3f\" Y=\"%.3f\" Z=\"%.3f\" /></Box>\n",
                     a.x1, a.y1, a.z1, a.x2, a.y2, a.z2));
         }
@@ -848,6 +857,18 @@ public class OpenEMSParser {
         sb.append("</openEMS>\n");
 
         return sb.toString();
+    }
+
+    /** A polygon in the xy plane: a CSXCAD Polygon sheet when flat, a LinPoly extruded along z otherwise. */
+    static void appendPolygon(StringBuilder sb, OpenEMSBox a) {
+        boolean flat = a.z2 - a.z1 < 1e-9;
+        sb.append(String.format(Locale.US, "          <%s Priority=\"10\" Elevation=\"%.6f\" NormDir=\"2\" QtyVertices=\"%d\"%s>\n",
+                flat ? "Polygon" : "LinPoly", a.z1, a.outline.size(),
+                flat ? "" : String.format(Locale.US, " Length=\"%.6f\"", a.z2 - a.z1)));
+        for (double[] p : a.outline) {
+            sb.append(String.format(Locale.US, "            <Vertex X1=\"%.6f\" X2=\"%.6f\" />\n", p[0], p[1]));
+        }
+        sb.append(flat ? "          </Polygon>\n" : "          </LinPoly>\n");
     }
 
     private static OpenEMSBox toDomainEdges(OpenEMSBox b, List<Double> xs, List<Double> ys) {
