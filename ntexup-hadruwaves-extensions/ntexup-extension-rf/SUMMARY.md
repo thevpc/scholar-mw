@@ -75,7 +75,7 @@ All planned P0/P1/P2 components are implemented and linked from
 Showcase pages `0059`–`0078` cover these components. The showcase PDF builds with
 **0 errors / 0 warnings** (`nuts -e --java-version=25 -Ny ntexup pdf`).
 
-Total: **25 JUnit tests**, all green.
+Total: **42 JUnit tests**, all green.
 
 ### Visual validation
 
