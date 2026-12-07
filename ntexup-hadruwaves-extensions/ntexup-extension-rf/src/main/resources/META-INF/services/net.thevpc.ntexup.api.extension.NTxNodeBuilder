@@ -13,3 +13,4 @@ net.thevpc.ntexup.extension.rf.scenario.LNetworkScenarioBuilder
 net.thevpc.ntexup.extension.rf.scenario.VswrDemoScenarioBuilder
 net.thevpc.ntexup.extension.rf.SmithZoomBuilder
 net.thevpc.ntexup.extension.rf.SmithCircuitBuilder
+net.thevpc.ntexup.extension.rf.StandingWaveBuilder
