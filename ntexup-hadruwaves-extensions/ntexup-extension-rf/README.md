@@ -151,9 +151,11 @@ All scenario components share:
 | `show-badges` | false | numbered markers in animate mode |
 | chart properties | — | `z0`, `mode`, `grid`, scales, colours, ... |
 
-Print mode always draws all steps in their final state with numbered badges; live
-mode derives `(step, progress)` purely from `pageElapsedSeconds()`. `step` and
-`progress` therefore give deterministic dump/print output.
+Print mode draws all steps in their final state with numbered badges **unless**
+`step`/`progress` is set explicitly (useful for static slides and dump
+regression at a chosen progress). Live mode derives `(step, progress)` purely
+from `pageElapsedSeconds()`. `step` and `progress` therefore give deterministic
+dump/print output.
 
 ### `smith-single-stub`
 
