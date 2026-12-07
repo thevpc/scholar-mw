@@ -16,7 +16,7 @@ the math is non-trivial.
 
 ## P1 — strong course coverage
 
-- [ ] `smith-stability-circles` — source/load stability circles from S-params.
+- [x] `smith-stability-circles` — source/load stability circles from S-params.
 - [ ] `smith-gain-circles` — constant gain / MAG/MSG circles.
 - [ ] `smith-noise-circles` — constant noise-figure circles.
 - [ ] `microstrip` — cross-section + Z0/εeff calculator.

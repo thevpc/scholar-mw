@@ -16,3 +16,4 @@ net.thevpc.ntexup.extension.rf.SmithCircuitBuilder
 net.thevpc.ntexup.extension.rf.StandingWaveBuilder
 net.thevpc.ntexup.extension.rf.SParameterPlotBuilder
 net.thevpc.ntexup.extension.rf.HadruwavesSmithBuilder
+net.thevpc.ntexup.extension.rf.SmithStabilityCirclesBuilder

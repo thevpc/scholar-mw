@@ -1,0 +1,17 @@
+agenda-slide(title:"Amplifier design on the Smith chart — stability"){
+    body{
+        grid((1,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-chart(size:(100,100), mode:"z", grid:"standard",
+                title:"Stability circles", outer-scales:"wtg", font-size:9) {
+                smith-stability-circles(
+                    s11:"0.178-j0.189", s12:"0.134-j0.166",
+                    s21:"-4.705+j4.009", s22:"0.384+j0.130",
+                    kind:"both", label:"", width:2.2)
+                smith-point(gamma:"0", label:"Γ=0", name:"C")
+            }
+        }
+    }
+}
