@@ -1,5 +1,9 @@
 # Component expansion plan — RF / antennas / related fields
 
+Status: **all 30 components implemented** (last update 2026-12-07). Each has a
+builder registered in `META-INF/services`, a showcase page, and a test where the
+math is non-trivial.
+
 Status legend: `[ ]` TODO, `[~]` in progress, `[x]` done.
 Every done component must have: (1) a builder registered in
 `META-INF/services`, (2) a showcase entry, (3) a smoke/regression test where
@@ -41,8 +45,8 @@ the math is non-trivial.
 - [x] `antenna-mutual-coupling` — S21 vs spacing and coupling heatmap.
 - [x] `fresnel-zone` — Fresnel ellipse / clearance diagram.
 - [x] `ray-tracing-2d` — 2D rays with ground reflection.
-- [ ] `directional-coupler` — schematic + coupling/isolation table.
-- [ ] `wilkinson` — schematic + S-parameter table.
+- [x] `directional-coupler` — schematic + coupling/isolation table.
+- [x] `wilkinson` — schematic + S-parameter table.
 
 ## Implementation order
 

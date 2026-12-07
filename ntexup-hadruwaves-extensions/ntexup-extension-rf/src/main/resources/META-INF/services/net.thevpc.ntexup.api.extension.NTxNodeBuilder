@@ -34,3 +34,5 @@ net.thevpc.ntexup.extension.rf.BounceDiagramBuilder
 net.thevpc.ntexup.extension.rf.RfBudgetBuilder
 net.thevpc.ntexup.extension.rf.FresnelZoneBuilder
 net.thevpc.ntexup.extension.rf.RayTracing2DBuilder
+net.thevpc.ntexup.extension.rf.DirectionalCouplerBuilder
+net.thevpc.ntexup.extension.rf.WilkinsonBuilder

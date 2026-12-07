@@ -57,6 +57,24 @@ All requested vectors pass:
   analytic arc clipping, polygon/disk intersection and canonical circle
   centers.
 
+### Component expansion (30 additional components)
+
+All planned P0/P1/P2 components are implemented and linked from
+`COMPONENT-PLAN.md`:
+
+* P0: `smith-zoom`, `smith-circuit`, `standing-wave`, `s-parameter-plot`,
+  `antenna-3d-pattern`, `hadruwaves-smith`.
+* P1: `smith-stability-circles`, `smith-gain-circles`, `smith-noise-circles`,
+  `microstrip`, `stripline`, `coax`, `filter-response`, `filter-layout`,
+  `patch-antenna`, `link-budget`, `friis`, `radar-range`,
+  `antenna-efficiency-gain`, `antenna-polarization`.
+* P2: `smith-load-pull`, `smith-q-circle`, `tdr`, `bounce-diagram`, `rf-budget`,
+  `antenna-mutual-coupling`, `fresnel-zone`, `ray-tracing-2d`,
+  `directional-coupler`, `wilkinson`.
+
+Showcase pages `0059`–`0078` cover these components. The showcase PDF builds with
+**0 errors / 0 warnings** (`nuts -e --java-version=25 -Ny ntexup pdf`).
+
 Total: **25 JUnit tests**, all green.
 
 ### Visual validation

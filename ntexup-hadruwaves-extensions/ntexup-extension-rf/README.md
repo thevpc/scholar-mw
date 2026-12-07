@@ -190,7 +190,64 @@ Inputs: load, `d-start`, `d-stop`, `period` (seconds). A moving dot follows the
 VSWR circle; `|Γ|` and VSWR stay constant. Print mode shows the full circle and
 λ/8 markers.
 
-## Dump / validation
+## Additional components
+
+### Smith-chart layers
+
+```tson
+smith-zoom(center:(0,0) radius:0.28 zoom-at:"top-right" zoom-size:0.38)
+smith-stability-circles(s11:"0.4+j0.1" s12:"0.05" s21:"2.5" s22:"0.3-j0.2")
+smith-gain-circles(s11:"0.2" s21:"2" s22:"0.3" gains:"14,12,10")
+smith-noise-circles(fmin:1.2 rn:0.1 gamma-opt:"0.3+j0.1" nf:"1.5,2.0")
+smith-load-pull(center:"0.3+j0.1" values:"1,2,3")
+smith-q-circle(qs:"1,2,3,5")
+```
+
+### Rectangular RF plots
+
+```tson
+standing-wave(z-l:"100+j50" d:0.5 mode:"both")
+s-parameter-plot(touchstone:"data/antenna.s1p" parameter:"S11" mode:"db")
+filter-response(type:"lowpass" response:"butterworth" order:5 f0:2e9)
+friis(ptx:20 gtx:6 grx:2 freq:2.4e9 distance-start:1 distance-stop:1000)
+radar-range(ptx:60 gtx:30 grx:30 freq:10e9 rcs:1)
+tdr(zl:"open" length:0.3 mode:"step")
+```
+
+### Schematics / calculators / system
+
+```tson
+smith-circuit(kind:"single-stub" d:0.152 l:0.152 stub:"short")
+microstrip(w:3 h:1.6 er:4.4)
+stripline(w:2 h:1.6 er:4.4)
+coax(a:0.5 b:1.65 er:2.1)
+filter-layout(type:"lowpass" order:5)
+patch-antenna(freq:2.4e9 er:4.4 h:1.6e-3)
+link-budget(ptx:20 gtx:6 grx:2 freq:2.4e9 distance:1000)
+rf-budget(stages:"LNA,20,1.5;Filter,-3,3;Mixer,-8,9")
+bounce-diagram(gamma-s:"0.2" gamma-l:"-0.5")
+antenna-3d-pattern(n:8 d-lambda:0.5 steering:20)
+antenna-efficiency-gain(length-start:0.2 length-stop:1.2 mode:"gain")
+antenna-polarization(axial-ratio:3 tilt:20)
+antenna-mutual-coupling(d-start:0.1 d-stop:2)
+fresnel-zone(distance:1000 freq:2.4e9 obstruction:4)
+ray-tracing-2d(distance:100 tx-height:20 rx-height:2)
+directional-coupler(coupling:10 directivity:20 isolation:30)
+wilkinson(n:2 z0:50 freq:2.4e9)
+hadruwaves-smith(touchstone:"data/export.s1p" parameter:"S11")
+```
+
+### Extension points / limitations of the additions
+
+* Gain circles use the standard **unilateral** approximation (S12 = 0); the
+  component title says so.
+* `antenna-3d-pattern` draws a rotationally symmetric wireframe surface of the
+  linear-array/dipole far field; it is a teaching visualization, not a full
+  spherical measurement renderer.
+* `antenna-mutual-coupling` and `antenna-efficiency-gain` are first-order
+  analytical models; replace them with a MoM/Touchstone sweep when available.
+* `hadruwaves-smith` consumes a Hadruwaves/VNA Touchstone or CSV export; it does
+  not start a Hadruwaves runtime.
 
 The dump renderer receives semantic payloads:
 `kind:"smith-chart"` (transform, center/radius, named points),
