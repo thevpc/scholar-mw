@@ -9,3 +9,4 @@ net.thevpc.ntexup.extension.antennas.LoopAntennaBuilder
 net.thevpc.ntexup.extension.antennas.YagiUdaBuilder
 net.thevpc.ntexup.extension.antennas.AntennaSmithBuilder
 net.thevpc.ntexup.extension.antennas.AntennaInputImpedanceBuilder
+net.thevpc.ntexup.extension.antennas.Antenna3DPatternBuilder

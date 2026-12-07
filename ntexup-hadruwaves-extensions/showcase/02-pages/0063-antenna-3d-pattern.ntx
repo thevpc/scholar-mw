@@ -1,0 +1,13 @@
+agenda-slide(title:"Antenna far field — 3D pattern"){
+    body{
+        grid((2,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            antenna-3d-pattern(n:8, d-lambda:0.5, steering:0, element-pattern:"dipole",
+                title:"Broadside array", font-size:10, theme:"light")
+            antenna-3d-pattern(n:8, d-lambda:0.5, steering:25, element-pattern:"dipole",
+                rotate-z:55, title:"Steered array", font-size:10, theme:"light")
+        }
+    }
+}
