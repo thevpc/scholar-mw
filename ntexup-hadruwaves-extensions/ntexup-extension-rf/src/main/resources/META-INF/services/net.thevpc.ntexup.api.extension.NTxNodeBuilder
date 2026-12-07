@@ -11,3 +11,4 @@ net.thevpc.ntexup.extension.rf.scenario.DoubleStubScenarioBuilder
 net.thevpc.ntexup.extension.rf.scenario.QuarterWaveScenarioBuilder
 net.thevpc.ntexup.extension.rf.scenario.LNetworkScenarioBuilder
 net.thevpc.ntexup.extension.rf.scenario.VswrDemoScenarioBuilder
+net.thevpc.ntexup.extension.rf.SmithZoomBuilder

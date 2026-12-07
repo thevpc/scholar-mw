@@ -69,33 +69,42 @@ public final class CircleGeometry {
      * {@code clipR}). Returns 0, 1 or a full-circle arc.
      */
     public static List<Arc> arcsInsideCircle(double cx, double cy, double r, double clipR) {
+        return arcsInsideCircleAt(cx, cy, r, 0, 0, clipR);
+    }
+
+    /**
+     * Portions of a circle inside a clip circle with an arbitrary center.
+     * Returned angles are relative to the circle center (cx,cy).
+     */
+    public static List<Arc> arcsInsideCircleAt(double cx, double cy, double r,
+                                               double clipCx, double clipCy, double clipR) {
         List<Arc> out = new ArrayList<>();
         if (!(r > 1e-12) || !(clipR > 1e-12)) {
             return out;
         }
-        double d = Math.hypot(cx, cy);
+        double x = cx - clipCx;
+        double y = cy - clipCy;
+        double d = Math.hypot(x, y);
         if (d + r <= clipR + 1e-9) {
             out.add(new Arc(0, 2.0 * Math.PI));
             return out;
         }
         if (r >= d + clipR - 1e-9) {
-            // this circle encloses the chart disk; its boundary is outside the chart
             return out;
         }
         if (d >= clipR + r - 1e-9) {
             return out;
         }
-        List<Complex> inter = circleCircleIntersections(cx, cy, r, 0, 0, clipR);
+        List<Complex> inter = circleCircleIntersections(x, y, r, 0, 0, clipR);
         if (inter.size() < 2) {
             return out;
         }
-        double a1 = Math.atan2(inter.get(0).im() - cy, inter.get(0).re() - cx);
-        double a2 = Math.atan2(inter.get(1).im() - cy, inter.get(1).re() - cx);
+        double a1 = Math.atan2(inter.get(0).im() - y, inter.get(0).re() - x);
+        double a2 = Math.atan2(inter.get(1).im() - y, inter.get(1).re() - x);
         double ccw = positiveSweep(a2 - a1);
-        // midpoint of the CCW arc a1 -> a2
         double mid = a1 + ccw / 2.0;
-        double mx = cx + r * Math.cos(mid);
-        double my = cy + r * Math.sin(mid);
+        double mx = x + r * Math.cos(mid);
+        double my = y + r * Math.sin(mid);
         if (Math.hypot(mx, my) <= clipR + 1e-7) {
             out.add(new Arc(a1, ccw));
         } else {

@@ -1,0 +1,49 @@
+# Component expansion plan — RF / antennas / related fields
+
+Status legend: `[ ]` TODO, `[~]` in progress, `[x]` done.
+Every done component must have: (1) a builder registered in
+`META-INF/services`, (2) a showcase entry, (3) a smoke/regression test where
+the math is non-trivial.
+
+## P0 — highest teaching value
+
+- [x] `smith-zoom` — zoomed inset of a chart region, with named points/curves.
+- [ ] `smith-circuit` — line + stub / L-network physical schematic panel.
+- [ ] `standing-wave` — |V(z)| / |I(z)|, VSWR, minima/maxima on a line.
+- [ ] `s-parameter-plot` — rectangular S11/S21 dB/phase from Touchstone/CSV.
+- [ ] `antenna-3d-pattern` — 3D gain surface (wireframe/shaded) from array/dipole.
+- [ ] `hadruwaves-smith` — Hadruwaves/Touchstone/CSV export on a Smith chart.
+
+## P1 — strong course coverage
+
+- [ ] `smith-stability-circles` — source/load stability circles from S-params.
+- [ ] `smith-gain-circles` — constant gain / MAG/MSG circles.
+- [ ] `smith-noise-circles` — constant noise-figure circles.
+- [ ] `microstrip` — cross-section + Z0/εeff calculator.
+- [ ] `stripline` — cross-section + Z0 calculator.
+- [ ] `coax` — cross-section + Z0 calculator.
+- [ ] `filter-response` — Butterworth/Chebyshev low/high/band response.
+- [ ] `filter-layout` — stub / LC ladder schematic.
+- [ ] `patch-antenna` — parametric patch top view + dimensions.
+- [ ] `link-budget` — TX/RX link budget table and margin.
+- [ ] `friis` — free-space path loss vs distance.
+- [ ] `radar-range` — radar equation range/power plot.
+- [ ] `antenna-efficiency-gain` — efficiency / realized gain vs frequency or length.
+- [ ] `antenna-polarization` — polarization ellipse, axial ratio, Poincaré view.
+
+## P2 — advanced / specialised
+
+- [ ] `smith-load-pull` — load-pull power/PAE contours.
+- [ ] `smith-q-circle` — constant-Q arcs/circles.
+- [ ] `tdr` — time-domain reflectometry step/impulse trace.
+- [ ] `bounce-diagram` — lattice/bounce diagram for transients.
+- [ ] `rf-budget` — NF/gain/IP3/P1dB cascade table and bars.
+- [ ] `antenna-mutual-coupling` — S21 vs spacing and coupling heatmap.
+- [ ] `fresnel-zone` — Fresnel ellipse / clearance diagram.
+- [ ] `ray-tracing-2d` — 2D rays with ground reflection.
+- [ ] `directional-coupler` — schematic + coupling/isolation table.
+- [ ] `wilkinson` — schematic + S-parameter table.
+
+## Implementation order
+
+P0 → P1 → P2, one component at a time, commit per component/group.

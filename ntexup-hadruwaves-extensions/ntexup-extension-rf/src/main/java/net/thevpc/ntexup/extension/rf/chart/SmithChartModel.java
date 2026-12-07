@@ -145,6 +145,12 @@ public final class SmithChartModel {
                 padding, scaleStep, scaleLabelStep);
     }
 
+    public SmithChartModel withTransform(SmithTransform transform) {
+        return new SmithChartModel(transform, z0, mode, grid, extent, gammaMax, labels,
+                showRealAxis, showVswrScale, showWtg, showWtl, showAngle, title,
+                padding, scaleStep, scaleLabelStep);
+    }
+
     public Complex point(String name) {
         return name == null ? null : namedPoints.get(name);
     }

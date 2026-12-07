@@ -19,13 +19,22 @@ public final class SmithTransform {
     private final double radius;
     private final double gammaMax;
     private final NTxBounds2D chartBounds;
+    private final double centerGammaRe;
+    private final double centerGammaIm;
 
     public SmithTransform(double cx, double cy, double radius, double gammaMax, NTxBounds2D chartBounds) {
+        this(cx, cy, radius, gammaMax, chartBounds, 0, 0);
+    }
+
+    public SmithTransform(double cx, double cy, double radius, double gammaMax, NTxBounds2D chartBounds,
+                          double centerGammaRe, double centerGammaIm) {
         this.cx = cx;
         this.cy = cy;
         this.radius = radius;
         this.gammaMax = gammaMax > 0 ? gammaMax : 1.0;
         this.chartBounds = chartBounds;
+        this.centerGammaRe = centerGammaRe;
+        this.centerGammaIm = centerGammaIm;
     }
 
     public static SmithTransform of(NTxBounds2D bounds, double padding, double gammaMax) {
@@ -61,6 +70,21 @@ public final class SmithTransform {
         return gammaMax;
     }
 
+    public double centerGammaRe() {
+        return centerGammaRe;
+    }
+
+    public double centerGammaIm() {
+        return centerGammaIm;
+    }
+
+    public static SmithTransform zoomed(double cx, double cy, double radius,
+                                        double gammaCenterRe, double gammaCenterIm,
+                                        double gammaRadius) {
+        NTxBounds2D b = NTxBounds2D.ofWidth(cx - radius, cy - radius, 2 * radius, 2 * radius);
+        return new SmithTransform(cx, cy, radius, gammaRadius, b, gammaCenterRe, gammaCenterIm);
+    }
+
     public double clipGamma() {
         return gammaMax;
     }
@@ -75,22 +99,22 @@ public final class SmithTransform {
 
     public ScreenPoint toLocal(Complex gamma) {
         return new ScreenPoint(
-                cx + radius * gamma.re() / gammaMax,
-                cy - radius * gamma.im() / gammaMax
+                cx + radius * (gamma.re() - centerGammaRe) / gammaMax,
+                cy - radius * (gamma.im() - centerGammaIm) / gammaMax
         );
     }
 
     public ScreenPoint toLocal(double gammaRe, double gammaIm) {
         return new ScreenPoint(
-                cx + radius * gammaRe / gammaMax,
-                cy - radius * gammaIm / gammaMax
+                cx + radius * (gammaRe - centerGammaRe) / gammaMax,
+                cy - radius * (gammaIm - centerGammaIm) / gammaMax
         );
     }
 
     public Complex fromLocal(double x, double y) {
         return new Complex(
-                (x - cx) * gammaMax / radius,
-                -(y - cy) * gammaMax / radius
+                centerGammaRe + (x - cx) * gammaMax / radius,
+                centerGammaIm - (y - cy) * gammaMax / radius
         );
     }
 
@@ -99,10 +123,10 @@ public final class SmithTransform {
     }
 
     public double localX(double gammaRe) {
-        return cx + radius * gammaRe / gammaMax;
+        return cx + radius * (gammaRe - centerGammaRe) / gammaMax;
     }
 
     public double localY(double gammaIm) {
-        return cy - radius * gammaIm / gammaMax;
+        return cy - radius * (gammaIm - centerGammaIm) / gammaMax;
     }
 }

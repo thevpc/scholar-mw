@@ -1,0 +1,17 @@
+agenda-slide(title:"Smith chart — zoom on the match point"){
+    body{
+        grid((1,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-chart(size:(100,100), mode:"z", grid:"standard",
+                title:"Matching point zoom", outer-scales:"wtg", font-size:9) {
+                smith-point(zn:"2+j1", label:"Z_L", name:"ZL", marker:"square")
+                smith-line-move(from:"ZL", d:0.152, toward:"generator", name:"Y1")
+                smith-shunt(from:"Y1", b:-0.35, name:"M", color:"#f57c00")
+                smith-zoom(center:(0.05,0.02), radius:0.28, zoom-at:"top-right",
+                    zoom-size:0.38, label:"zoom near Γ=0")
+            }
+        }
+    }
+}
