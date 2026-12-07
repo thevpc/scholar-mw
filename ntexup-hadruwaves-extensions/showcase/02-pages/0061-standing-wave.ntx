@@ -5,9 +5,9 @@ agenda-slide(title:"Standing waves on a terminated line"){
                 "*": {margin:1.0}
             }
             standing-wave(z-l:"100+j50", z0:50, d:0.5, mode:"both",
-                title:"|V| and |I| along the line", font-size:2%P)
+                title:"|V| and |I| along the line")
             standing-wave(z-l:"100+j50", z0:50, d:0.5, mode:"voltage", scale:"db",
-                title:"Voltage in dB", font-size:2%P)
+                title:"Voltage in dB")
         }
     }
 }

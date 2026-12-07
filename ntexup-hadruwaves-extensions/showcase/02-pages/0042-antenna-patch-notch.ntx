@@ -32,7 +32,7 @@ content-slide(title:"Upper 6 GHz Inset-Fed Patch Antenna Geometry"){
 
     styles:{
             text:{ color:"#1f2937"; font-size:2%P }
-            line:{ color:"#263238"; width:2; arrow:simple(); label-bold:true; label-size:4%P; label-offset:(50, 1%P, 0) }
+            line:{ color:"#263238"; width:2; arrow:simple(); label-bold:true; label-size:2.5%P; label-offset:(50, 1%P, 0) }
             @substrate{ background-color:"#dbe7f3", opacity: 0.6 }
             @ground{ background-color:"#c96f4a", line-color:"#cb6d51" }
             @antenna{ background-color:"#c96f4a", line-color:"#cb6d51" }

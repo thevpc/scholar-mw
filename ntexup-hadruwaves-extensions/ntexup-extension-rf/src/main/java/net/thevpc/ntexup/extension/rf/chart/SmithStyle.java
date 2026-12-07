@@ -136,8 +136,8 @@ public final class SmithStyle {
         b.curveWidth = (float) ChartProps.dbl(ctx, "curve-width", 1.8);
         double fs = ChartProps.fontSize(ctx, 10.0);
         b.fontPx = (float) fs;
-        b.labelPx = (float) ChartProps.dbl(ctx, "label-size", Math.max(6, fs * 0.80));
-        b.scalePx = (float) ChartProps.dbl(ctx, "scale-size", Math.max(5, fs * 0.68));
+        b.labelPx = (float) ChartProps.dbl(ctx, "label-size", Math.max(9.5, Math.min(13, fs * 0.90)));
+        b.scalePx = (float) ChartProps.dbl(ctx, "scale-size", Math.max(8.5, Math.min(12, fs * 0.75)));
         b.markerSize = (float) ChartProps.dbl(ctx, "marker-size", Math.max(3, fs * 0.38));
         b.dashLength = (float) ChartProps.dbl(ctx, "dash-length", 5.0);
         return new SmithStyle(b);

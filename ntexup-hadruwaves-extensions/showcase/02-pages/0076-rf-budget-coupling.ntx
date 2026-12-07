@@ -5,9 +5,9 @@ agenda-slide(title:"RF budget and mutual coupling"){
                 "*": {margin:1.0}
             }
             rf-budget(stages:"LNA,20,1.5;Filter,-3,3;Mixer,-8,9;IF amp,30,4",
-                title:"Receiver cascade", font-size:2%P)
+                title:"Receiver cascade")
             antenna-mutual-coupling(d-start:0.1, d-stop:2.0, a0:0.7, decay:0.8,
-                title:"Two-element coupling", font-size:2%P)
+                title:"Two-element coupling")
         }
     }
 }

@@ -112,11 +112,27 @@ public class AntennaSmithBuilder implements NTxNodeBuilder {
         if (gammas.size() >= 2) {
             p.drawPolyline(gammas, style.curveColor, style.curveWidth, false, false);
         }
+        float cfs = (float) (style.scalePx * 0.9);
+        java.util.List<double[]> placed = new java.util.ArrayList<>();
         for (int i = 0; i < gammas.size(); i += Math.max(1, gammas.size() / 6)) {
             p.drawPoint(gammas.get(i), "dot", style.markerSize * 0.65, style.curveColor,
                     style.light ? Color.WHITE : Color.BLACK);
-            p.drawTextAt(gammas.get(i), ComplexLiteral.format(new Complex(lengths.get(i), 0)) + "λ",
-                    4, -3, "left", style.mutedColor, (float) (style.scalePx * 0.9));
+            Complex gp = gammas.get(i);
+            double sx = p.transform().localX(gp.re());
+            double sy = p.transform().localY(gp.im());
+            boolean clash = false;
+            for (double[] q : placed) {
+                if (Math.hypot(sx - q[0], sy - q[1]) < cfs * 5.5) {
+                    clash = true;
+                    break;
+                }
+            }
+            if (clash) {
+                continue;
+            }
+            placed.add(new double[]{sx, sy});
+            p.drawTextAt(gp, ComplexLiteral.format(new Complex(lengths.get(i), 0)) + "λ",
+                    4, -3, "left", style.mutedColor, cfs);
         }
 
         Complex2 zin = DipoleImpedance.inputImpedance(design, wireR);
@@ -173,7 +189,7 @@ public class AntennaSmithBuilder implements NTxNodeBuilder {
             rc.graphics().setPaint(style.mutedColor);
             rc.graphics().drawString(subtitle, b.minX() + 8, b.minY() + titleH + style.labelPx);
         }
-        double fy = b.minY() + b.widthY() - 10;
+        double fy = b.minY() + b.widthY() - (matchLine.isEmpty() ? 10 : style.labelPx * 2.2);
         rc.graphics().setFont(new Font(ChartProps.string(rc, "font-family", "SansSerif"),
                 Font.PLAIN, (int) Math.max(8, style.labelPx)));
         rc.graphics().setPaint(style.textColor);

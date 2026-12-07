@@ -54,11 +54,12 @@ smith-chart(mode:"zy" outer-scales:"all" show-vswr-scale:true)
 | `bg`, `outer-color`, `r-color`, `x-color`, `g-color`, `b-color`, `label-color`, `scale-color`, `axis-color`, `text-color`, `point-color`, `curve-color`, `highlight-color`, `accent-color`, `muted-color`, `auxiliary-color`, `forbidden-color` | theme | every colour |
 | `outer-width`, `grid-width`, `highlight-width`, `curve-width`, `font-size`, `label-size`, `scale-size`, `marker-size`, `dash-length` | — | strokes/fonts |
 
-`font-size` accepts absolute values (`11`) or ntexup relative units (`2%P`).
-Builders clamp the resolved size to a readability floor derived from the
-component box (about 5% of the shorter side, capped at 16 units), so a small
-relative value in a narrow grid cell cannot make a chart unreadable.
-`label-size` and `scale-size` override the individual chart label classes.
+An explicit `font-size` on the component wins. When it is absent, builders derive
+the size from the component box (roughly 4% of the shorter side, clamped to
+10–16 units). This is deliberately preferred over page-level `%P` values for
+canvas-rendered charts: the chart scales with its grid cell, but inherited
+theme percentages cannot shrink or blow up the labels. `label-size` and
+`scale-size` override the individual chart label classes.
 
 Charts default to `theme:"light"` to match the white slide template; pass
 `theme:"dark"` (and optionally `bg`) for the RF-instrument look. Antenna

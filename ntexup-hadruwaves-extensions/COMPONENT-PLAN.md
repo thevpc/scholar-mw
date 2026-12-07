@@ -67,3 +67,19 @@ P0 → P1 → P2, one component at a time, commit per component/group.
 - [x] `antenna-3d-pattern` redesigned as a filled, depth-sorted 270° cutaway
   surface of revolution (correct dipole/array geometry) + 2D polar-cut inset.
 - [x] Load-pull contour labels moved to a corner legend to avoid overlap.
+
+## Typography balance pass (2026-12-07)
+
+- [x] Removed page-level `%P` font sizes from chart showcase pages; custom
+  components now size text from their own box unless an explicit `font-size` is
+  given.
+- [x] Adaptive Smith-chart margins in small grid cells; minimum label/scale
+  sizes; `zy` mode labels only the impedance grid.
+- [x] Collision skipping for frequency, marker and antenna-length labels.
+- [x] Scenario captions and panel text no longer clamp to ~6 pt.
+- [x] `antenna-input-impedance` table uses compact columns (`f`, `Re Z`, `Im Z`,
+  `|Γ|`, `VSWR`) with alternating rows.
+- [x] Cross-section, stub-matching and Fresnel labels clamped/offset so they are
+  not clipped or struck through.
+- [x] Load-pull showcase title carries the contour values; in-chart legend
+  hidden to avoid overlap.

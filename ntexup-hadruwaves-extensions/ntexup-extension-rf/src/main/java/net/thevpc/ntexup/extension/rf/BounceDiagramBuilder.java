@@ -60,7 +60,7 @@ public class BounceDiagramBuilder implements NTxNodeBuilder {
         Color src = ChartProps.color(rc, "source-color", new Color(0x64B5F6), new Color(0x1565C0));
         Color load = ChartProps.color(rc, "load-color", new Color(0xFFD700), new Color(0xD32F2F));
         Color text = ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238));
-        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 10));
+        int fs = (int) Math.max(10, ChartProps.fontSize(rc, 10));
         NTxGraphics g = rc.graphics();
         if (title != null && !title.isEmpty()) {
             g.setFont(new Font("SansSerif", Font.BOLD, fs));
@@ -81,7 +81,7 @@ public class BounceDiagramBuilder implements NTxNodeBuilder {
         g.setPaint(load);
         g.drawString("load", (float) x1 - 12, (float) y0 - 4);
         g.setPaint(text);
-        g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(7, fs - 2)));
+        g.setFont(new Font("SansSerif", Font.PLAIN, (int) Math.max(9.5, fs - 1)));
         g.drawString("Γs=" + fmt(gs), (float) x0 - 30, (float) y1 + fs);
         g.drawString("Γl=" + fmt(gl), (float) x1 - 12, (float) y1 + fs);
 
@@ -98,7 +98,7 @@ public class BounceDiagramBuilder implements NTxNodeBuilder {
             g.setStroke(new BasicStroke((float) Math.max(1.0, 4.0 * a)));
             g.drawLine((float) x, (float) (y0 + t * tScale), (float) xn, (float) (y0 + tn * tScale));
             g.setPaint(text);
-            g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(6, fs - 3)));
+            g.setFont(new Font("SansSerif", Font.PLAIN, (int) Math.max(9.5, fs - 2)));
             g.drawString(fmt(amp), (float) ((x + xn) / 2.0), (float) (y0 + (t + td / 2) * tScale));
             x = xn;
             t = tn;

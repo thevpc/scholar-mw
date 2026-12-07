@@ -5,11 +5,11 @@ agenda-slide(title:"Smith chart — impedance, admittance, immittance"){
                 "*": {margin:1.2}
             }
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"Impedance", outer-scales:"wtg", font-size:2%P)
+                title:"Impedance", outer-scales:"none", label-max:2)
             smith-chart(size:(100,100), mode:"y", grid:"standard",
-                title:"Admittance", outer-scales:"wtg", g-color:"#1565c0", b-color:"#42a5f5", font-size:2%P)
+                title:"Admittance", outer-scales:"none", g-color:"#1565c0", b-color:"#42a5f5", label-max:2)
             smith-chart(size:(100,100), mode:"zy", grid:"standard",
-                title:"Immittance", outer-scales:"wtg,wtl", font-size:2%P)
+                title:"Immittance", outer-scales:"none", label-max:2)
         }
     }
 }

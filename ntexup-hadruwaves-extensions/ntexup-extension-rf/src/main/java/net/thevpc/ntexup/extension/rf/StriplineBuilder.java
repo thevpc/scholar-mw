@@ -90,7 +90,9 @@ public class StriplineBuilder implements NTxNodeBuilder {
         g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(7, fs - 2)));
         if (labels) {
             g.drawString("w=" + fmt(w) + " " + unit, traceX, ySub + hPx / 2 - 7);
-            g.drawString("h=" + fmt(h) + " " + unit, x1 + 6, ySub + hPx / 2);
+            String hs = "h=" + fmt(h) + " " + unit;
+            double hw = g.getFontMetrics().stringWidth(hs);
+            g.drawString(hs, Math.min(x1 + 6, b.maxX() - 4 - hw), ySub + hPx / 2);
             g.drawString("εr=" + fmt(er), x0 + 4, ySub + 12);
             g.drawString("Z0=" + fmt(z0) + " Ω", x0 + 4, base + fs);
         }

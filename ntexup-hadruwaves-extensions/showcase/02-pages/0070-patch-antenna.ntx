@@ -5,9 +5,9 @@ agenda-slide(title:"Rectangular inset-fed patch antennas"){
                 "*": {margin:1.0}
             }
             patch-antenna(freq:2.4e9, er:4.4, h:1.6e-3,
-                title:"2.4 GHz on FR-4", font-size:2%P, theme:"light")
+                title:"2.4 GHz on FR-4", theme:"light")
             patch-antenna(freq:6.8e9, er:4.4, h:1.6e-3,
-                title:"6.8 GHz on FR-4", font-size:2%P, theme:"light")
+                title:"6.8 GHz on FR-4", theme:"light")
         }
     }
 }

@@ -6,7 +6,7 @@ agenda-slide(title:"Hadruwaves / VNA export on the Smith chart"){
             }
             hadruwaves-smith(touchstone:"data/example-s11.s1p", parameter:"S11",
                 kind:"gamma", title:"S11 export", markers:true,
-                marker-labels:true, outer-scales:"wtg", font-size:2%P)
+                marker-labels:true, outer-scales:"wtg")
         }
     }
 }

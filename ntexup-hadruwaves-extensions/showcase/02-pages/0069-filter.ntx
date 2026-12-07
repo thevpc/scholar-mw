@@ -5,9 +5,9 @@ agenda-slide(title:"Microwave filters — response and layout"){
                 "*": {margin:1.0}
             }
             filter-response(type:"lowpass", response:"butterworth", order:5,
-                f0:2e9, f-start:0.2e9, f-stop:6e9, title:"Low-pass n=5", font-size:2%P)
+                f0:2e9, f-start:0.2e9, f-stop:6e9, title:"Low-pass n=5")
             filter-layout(type:"lowpass", order:5, topology:"lc-ladder",
-                title:"LC ladder", font-size:2%P)
+                title:"LC ladder")
         }
     }
 }

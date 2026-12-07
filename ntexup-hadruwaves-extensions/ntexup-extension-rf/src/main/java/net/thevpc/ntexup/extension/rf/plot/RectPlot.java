@@ -152,7 +152,7 @@ public class RectPlot {
         Color axis = style.axisColor;
         Color grid = ChartProps.alpha(style.mutedColor, 90);
         Color text = style.textColor;
-        float fs = Math.max(7, Math.min(style.labelPx, (float) ((y1 - y0) / 20.0)));
+        float fs = Math.max(9.5f, Math.min(style.labelPx, (float) Math.max(9.5, (y1 - y0) / 14.0)));
 
         if (title != null && !title.trim().isEmpty()) {
             float tfs = style.fontPx * 0.95f;

@@ -105,10 +105,10 @@ public class SmithCircuitBuilder implements NTxNodeBuilder {
             drawStub(g, x1 - d * scale, y, stubPx, stubType, stubColor, ground, lw);
             drawStub(g, x1 - (d + s) * scale, y, stubPx, stubType, stubColor, ground, lw);
             if (labels) {
-                label(g, x1 - d * scale, y + stubPx + fs, "d1=" + fmt(d), text, fs);
-                label(g, x1 - (d + s) * scale, y + stubPx + fs, "s=" + fmt(s), text, fs);
-                label(g, x1 - d * scale, y + stubPx + 2 * fs + 2, "l1=" + fmt(l), text, fs);
-                label(g, x1 - (d + s) * scale, y + stubPx + 2 * fs + 2, "l2=" + fmt(l2), text, fs);
+                labelAt(g, x1 - d * scale + 8, y + stubPx + fs + 4, "d1=" + fmt(d), text, fs);
+                labelAt(g, x1 - (d + s) * scale + 8, y + stubPx + fs + 4, "s=" + fmt(s), text, fs);
+                labelAt(g, x1 - d * scale + 8, y + stubPx + 2 * fs + 6, "l1=" + fmt(l), text, fs);
+                labelAt(g, x1 - (d + s) * scale + 8, y + stubPx + 2 * fs + 6, "l2=" + fmt(l2), text, fs);
             }
         } else if (kind.contains("quarter")) {
             double span = 0.35;
@@ -149,7 +149,7 @@ public class SmithCircuitBuilder implements NTxNodeBuilder {
                 }
             }
             if (labels) {
-                label(g, b.minX() + 6, b.maxY() - 4, "f=" + fmt(ChartProps.dbl(rc, "freq", 1e9)) + " Hz", text, fs);
+                labelAt(g, b.minX() + 6, b.maxY() - 4, "f=" + fmt(ChartProps.dbl(rc, "freq", 1e9)) + " Hz", text, fs);
             }
         } else {
             double span = Math.max(0.35, d + 0.1);
@@ -157,8 +157,8 @@ public class SmithCircuitBuilder implements NTxNodeBuilder {
             double xs = x1 - d * scale;
             drawStub(g, xs, y, stubPx, stubType, stubColor, ground, lw);
             if (labels) {
-                label(g, xs, y + stubPx + fs, "d=" + fmt(d) + "\u03bb", text, fs);
-                label(g, xs, y + stubPx + 2 * fs + 2, "l=" + fmt(l) + "\u03bb", text, fs);
+                labelAt(g, xs + 8, y + stubPx + fs + 4, "d=" + fmt(d) + "\u03bb", text, fs);
+                labelAt(g, xs + 8, y + stubPx + 2 * fs + 6, "l=" + fmt(l) + "\u03bb", text, fs);
             }
         }
 
@@ -244,6 +244,12 @@ public class SmithCircuitBuilder implements NTxNodeBuilder {
         g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(7, fs - 2)));
         double w = g.getFontMetrics().stringWidth(s);
         g.drawString(s, x - w / 2.0, y);
+    }
+
+    private void labelAt(NTxGraphics g, double x, double y, String s, Color color, int fs) {
+        g.setPaint(color);
+        g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(9, fs - 2)));
+        g.drawString(s, (float) x, (float) y);
     }
 
     private static String fmt(double v) {

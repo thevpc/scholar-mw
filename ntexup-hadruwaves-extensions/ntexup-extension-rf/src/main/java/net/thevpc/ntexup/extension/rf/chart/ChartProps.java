@@ -122,34 +122,35 @@ public final class ChartProps {
     }
 
     /**
-     * Resolves the effective font size, including ntexup relative values such as
-     * {@code 2%P}. Falls back to {@code def} when the host returns no usable value.
+     * Resolves the font size for a custom canvas component.
      *
-     * <p>The result is floored to a fraction of the component's own size so that a
-     * small {@code %P} value inside a narrow grid cell cannot make a chart
-     * unreadable. Explicitly requested sizes above that floor are preserved.</p>
+     * <p>An explicit {@code font-size} on the component itself (inline or via a
+     * class) wins. Otherwise a size is derived from the component box, which keeps
+     * charts readable in narrow grid cells without letting inherited page/theme
+     * percentages blow them up. The fallback {@code def} is only used when no
+     * bounds are available.</p>
      */
     public static double fontSize(NTxRendererContext ctx, double def) {
-        double v = def;
         try {
-            if (ctx.computePropertyValue("font-size").isPresent()) {
+            if (ctx.node() != null && ctx.node().getPropertyValue("font-size").isPresent()) {
                 double e = ctx.getFontSize();
-                if (e > 0.5 && Double.isFinite(e)) {
-                    v = e;
+                if (e > 4.0 && Double.isFinite(e)) {
+                    return e;
                 }
             }
         } catch (Exception ignored) {
         }
-        double floor = 0;
         try {
             net.thevpc.ntexup.api.document.elem2d.NTxBounds2D b = ctx.selfBounds2D();
             if (b != null && Double.isFinite(b.widthX()) && Double.isFinite(b.widthY())) {
-                floor = Math.min(b.widthX(), b.widthY()) * 0.05;
+                double m = Math.min(b.widthX(), b.widthY());
+                if (m > 20) {
+                    return Math.max(10.0, Math.min(16.0, m * 0.04));
+                }
             }
         } catch (Exception ignored) {
         }
-        floor = Math.min(16.0, Math.max(0.0, floor));
-        return Math.max(v, floor);
+        return def;
     }
 
     public static String theme(NTxRendererContext ctx) {

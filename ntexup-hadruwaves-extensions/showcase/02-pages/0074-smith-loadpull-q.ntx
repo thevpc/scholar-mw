@@ -5,12 +5,12 @@ agenda-slide(title:"Load-pull contours and constant Q"){
                 "*": {margin:1.0}
             }
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"Load-pull (simplified)", outer-scales:"wtg", font-size:2%P) {
-                smith-load-pull(center:"0.30+j0.10", values:"1,2,3", max-radius:0.32)
+                title:"Load-pull: P = 1, 2, 3 dB", outer-scales:"wtg") {
+                smith-load-pull(center:"0.30+j0.10", values:"1,2,3", max-radius:0.32, label:false)
                 smith-point(gamma:"0.30+j0.10", label:"Γ_opt", marker:"diamond")
             }
             smith-chart(size:(100,100), mode:"z", grid:"standard",
-                title:"Constant-Q circles", outer-scales:"wtg", font-size:2%P) {
+                title:"Constant-Q circles", outer-scales:"wtg") {
                 smith-q-circle(qs:"1,2,3,5", color:"#8e24aa")
             }
         }

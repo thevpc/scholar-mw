@@ -87,7 +87,9 @@ public final class SmithChartModel {
         showWtl = ChartProps.bool(ctx, "show-wtl", showWtl);
         showAngle = ChartProps.bool(ctx, "show-angle", showAngle);
         String title = ChartProps.string(ctx, "title", null);
-        double padding = ChartProps.dbl(ctx, "chart-padding", 10.0);
+        double minDim = Math.min(bounds.widthX(), bounds.widthY());
+        double padding = ChartProps.dbl(ctx, "chart-padding",
+                Math.max(4.0, Math.min(10.0, minDim * 0.025)));
         if (padding < 2) {
             padding = 2;
         }
@@ -100,14 +102,15 @@ public final class SmithChartModel {
             scaleLabelStep = 0.125;
         }
         double scaleMargin = (showWtg || showWtl || showAngle
-                ? ChartProps.dbl(ctx, "scale-margin", 34.0) : 0)
+                ? ChartProps.dbl(ctx, "scale-margin",
+                Math.max(14.0, Math.min(34.0, minDim * 0.09))) : 0)
                 + (showVswrScale ? 16 : 0);
         int scaleCount = (showWtg ? 1 : 0) + (showWtl ? 1 : 0) + (showAngle ? 1 : 0);
         if (scaleCount > 1) {
             scaleMargin += 10.0 * (scaleCount - 1);
         }
         double titleMargin = title != null && !title.trim().isEmpty() ? 14 : 0;
-        double effPadding = padding + scaleMargin + (showVswrScale ? 8 : 0);
+        double effPadding = padding + scaleMargin + (showVswrScale ? 8 : 0) + titleMargin;
         SmiTransformHolder h = holder(ctx, bounds, effPadding, gammaMax, titleMargin);
         return new SmithChartModel(h.transform, z0, mode, grid, extent, gammaMax, labels,
                 showRealAxis, showVswrScale, showWtg, showWtl, showAngle, title,
@@ -120,7 +123,7 @@ public final class SmithChartModel {
         double h = bounds.widthY();
         double size = Math.max(4, Math.min(w, h) - 2 * padding);
         double cx = bounds.minX() + w / 2.0;
-        double cy = bounds.minY() + h / 2.0 + titleMargin * 0.35;
+        double cy = bounds.minY() + h / 2.0;
         SmithTransform t = SmithTransform.of(bounds, 0, gammaMax, cx, cy, size / 2.0);
         return new SmiTransformHolder(t);
     }

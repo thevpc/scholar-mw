@@ -328,8 +328,8 @@ public class ScenarioRenderer {
         double x = panelArea.minX() + 10;
         double w = panelArea.widthX() - 20;
         double y = panelArea.minY() + 8;
-        double font = Math.max(9, ChartProps.dbl(ctx, "panel-font-size",
-                Math.min(12, Math.max(10, style.fontPx))));
+        double font = Math.max(12, ChartProps.dbl(ctx, "panel-font-size",
+                Math.min(14, Math.max(10, style.fontPx))));
         font = Math.min(font, panelArea.widthX() / 14);
         if (!model.title.isEmpty()) {
             ctx.graphics().setFont(new Font(fontFamily(), Font.BOLD, (int) Math.round(font * 1.15)));
@@ -403,25 +403,26 @@ public class ScenarioRenderer {
             return;
         }
         double x = chartArea.minX();
-        double y = chartArea.minY() + chartArea.widthY() + style.labelPx + 6;
+        double f = Math.max(12, Math.min(15, bounds.widthX() / 34.0));
+        double y = chartArea.minY() + chartArea.widthY() + f + 6;
         double w = chartArea.widthX();
-        ctx.graphics().setFont(new Font(fontFamily(), Font.BOLD, (int) Math.max(8, style.labelPx)));
+        ctx.graphics().setFont(new Font(fontFamily(), Font.BOLD, (int) Math.round(f)));
         ctx.graphics().setPaint(style.textColor);
         ctx.graphics().drawString(step.index() + ". " + step.title(), x, y);
-        ctx.graphics().setFont(new Font(fontFamily(), Font.PLAIN, (int) Math.max(7, style.labelPx * 0.9)));
+        ctx.graphics().setFont(new Font(fontFamily(), Font.PLAIN, (int) Math.round(f * 0.9)));
         ctx.graphics().setPaint(style.mutedColor);
-        double yy = y + style.labelPx * 1.2;
-        for (String line : wrap(step.explanation(), w, (int) Math.max(7, style.labelPx * 0.9))) {
+        double yy = y + f * 1.2;
+        for (String line : wrap(step.explanation(), w, (int) Math.round(f * 0.9))) {
             ctx.graphics().drawString(line, x, yy);
-            yy += style.labelPx * 1.1;
+            yy += f * 1.1;
         }
         if (print && !model.footer.isEmpty()) {
-            ctx.graphics().setFont(new Font(fontFamily(), Font.PLAIN, (int) Math.max(6, style.labelPx * 0.8)));
+            ctx.graphics().setFont(new Font(fontFamily(), Font.PLAIN, (int) Math.round(f * 0.8)));
             ctx.graphics().setPaint(style.textColor);
             int max = Math.min(2, model.footer.size());
             for (int i = 0; i < max; i++) {
                 ctx.graphics().drawString(model.footer.get(i), x, yy);
-                yy += style.labelPx * 0.95;
+                yy += f * 0.95;
             }
         }
     }

@@ -157,7 +157,7 @@ public class SmithChartPainter {
             SmithCircles.Circle c = SmithCircles.bCircle(b);
             drawCircle(c.cx, c.cy, c.r, bc, style.gridWidth, false);
         }
-        if (model.labels) {
+        if (model.labels && !"zy".equalsIgnoreCase(model.mode)) {
             drawAdmittanceLabels(gs, bs);
         }
     }
@@ -166,14 +166,14 @@ public class SmithChartPainter {
         float labelSize = labelPx();
         g.setFont(new Font(fontFamily(), Font.PLAIN, Math.round(labelSize)));
         g.setPaint(style.labelColor);
+        double maxLabel = ChartProps.dbl(ctx, "label-max", 10.0);
         for (double r : rs) {
-            if (r <= 0 || r > 50) {
+            if (r <= 0 || r > maxLabel) {
                 continue;
             }
             double gammaRe = (r - 1.0) / (r + 1.0);
             drawTextAt(new Complex(gammaRe, 0), fmt(r), 0, -3, "center", style.labelColor, labelSize);
         }
-        double maxLabel = ChartProps.dbl(ctx, "label-max", 10.0);
         for (double x : signedValues(xs)) {
             if (x == 0 || Math.abs(x) > maxLabel) {
                 continue;
@@ -580,15 +580,15 @@ public class SmithChartPainter {
     }
 
     public float labelPx() {
-        return Math.min(style.labelPx, Math.max(6.5f, (float) (t.radius() / 12.0)));
+        return Math.min(style.labelPx, Math.max(9.5f, (float) (t.radius() / 12.0)));
     }
 
     public float scalePx() {
-        return Math.min(style.scalePx, Math.max(6.0f, (float) (t.radius() / 14.0)));
+        return Math.min(style.scalePx, Math.max(8.5f, (float) (t.radius() / 14.0)));
     }
 
     public float titlePx() {
-        return Math.min(style.fontPx, Math.max(8.0f, (float) (t.radius() / 10.0)));
+        return Math.min(style.fontPx, Math.max(10.5f, (float) (t.radius() / 10.0)));
     }
 
     public static String fmt(double v) {

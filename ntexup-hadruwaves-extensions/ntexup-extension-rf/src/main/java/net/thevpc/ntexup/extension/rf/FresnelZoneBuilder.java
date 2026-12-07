@@ -62,7 +62,7 @@ public class FresnelZoneBuilder implements NTxNodeBuilder {
         Color zone = ChartProps.color(rc, "zone-color", new Color(0x64B5F6), new Color(0x1565C0));
         Color obstacle = ChartProps.color(rc, "obstacle-color", new Color(0xEF5350), new Color(0xC62828));
         Color text = ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238));
-        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 10));
+        int fs = (int) Math.max(10, ChartProps.fontSize(rc, 10));
         NTxGraphics g = rc.graphics();
         if (title != null && !title.isEmpty()) {
             g.setFont(new Font("SansSerif", Font.BOLD, fs));
@@ -107,7 +107,7 @@ public class FresnelZoneBuilder implements NTxNodeBuilder {
                     (float) (obstruction * hScale));
         }
         g.setPaint(text);
-        g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(7, fs - 2)));
+        g.setFont(new Font("SansSerif", Font.PLAIN, (int) Math.max(9.5, fs - 1)));
         g.drawString("Tx", (float) x0 - 10, (float) txY - 4);
         g.drawString("Rx", (float) x1 + 4, (float) rxY - 4);
         g.drawString(String.format(java.util.Locale.ROOT, "r1 = %.2f m", r1), b.minX() + 8, b.maxY() - fs * 1.6);

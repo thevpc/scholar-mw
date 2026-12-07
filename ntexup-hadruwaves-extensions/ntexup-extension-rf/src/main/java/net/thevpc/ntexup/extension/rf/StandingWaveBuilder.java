@@ -74,7 +74,7 @@ public class StandingWaveBuilder implements NTxNodeBuilder {
                 .title(ChartProps.string(rc, "title", "Standing wave"))
                 .xLabel("d / \u03bb")
                 .yLabel(db ? "dB" : "normalized")
-                .margins(52, 14, 26, 36);
+                .margins(52, 14, 30, 54);
         Color vc = ChartProps.color(rc, "voltage-color", new Color(0xFFD700), new Color(0x1565C0));
         Color ic = ChartProps.color(rc, "current-color", new Color(0x64B5F6), new Color(0xD32F2F));
         float lw = (float) ChartProps.dbl(rc, "line-width", 1.8);
@@ -89,14 +89,22 @@ public class StandingWaveBuilder implements NTxNodeBuilder {
         double ga = gL.abs();
         double vswr = SmithConversions.vswr(ga);
         if (ChartProps.bool(rc, "show-vswr", true)) {
-            rc.graphics().setFont(new java.awt.Font(
-                    ChartProps.string(rc, "font-family", "SansSerif"),
-                    java.awt.Font.PLAIN,
-                    (int) Math.max(7, ChartProps.fontSize(rc, 10))));
-            rc.graphics().setPaint(ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238)));
             String s = "VSWR = " + RectPlot.fmt(vswr) + "   |\u0393| = " + RectPlot.fmt(ga)
                     + "   return loss = " + RectPlot.fmt(SmithConversions.returnLossDb(ga)) + " dB";
-            rc.graphics().drawString(s, b.minX() + 52, b.maxY() - 4);
+            int sfs = (int) Math.max(9, Math.min(14, ChartProps.fontSize(rc, 10)));
+            java.awt.Font font;
+            do {
+                font = new java.awt.Font(ChartProps.string(rc, "font-family", "SansSerif"),
+                        java.awt.Font.PLAIN, sfs);
+                rc.graphics().setFont(font);
+                if (rc.graphics().getFontMetrics().stringWidth(s) <= b.widthX() - 60) {
+                    break;
+                }
+                sfs--;
+            } while (sfs > 8);
+            rc.graphics().setFont(font);
+            rc.graphics().setPaint(ChartProps.color(rc, "text-color", Color.WHITE, new Color(0x263238)));
+            rc.graphics().drawString(s, b.minX() + 52, b.maxY() - 8);
         }
 
         NTxRenderDump dump = rc.renderDump().orNull();

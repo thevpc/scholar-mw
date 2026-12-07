@@ -105,7 +105,22 @@ Total: **42 JUnit tests**, all green.
   plus a 2D polar-cut inset. The showcase shows a half-wave dipole (torus) and a
   tapered 8-element steered array.
 * **Load-pull labels** moved to a compact corner legend so contour labels no
-  longer overlap the `Γ_opt` marker.
+  longer overlap the `Γ_opt` marker; the showcase chart states the contour
+  values in its title and hides the in-chart legend.
+* **Second typography pass (component-sized fonts)**: removed page-level
+  `%P` sizes from the chart showcase. Custom components now derive their font
+  from their own box when no explicit `font-size` is set, and the chart margins
+  shrink in small grid cells. This fixed both extremes: scenario captions were
+  ~6 pt while marker labels were ~16 pt.
+* **Label collision handling**: frequency/marker labels and antenna-length
+  labels skip positions that would overlap; `zy` charts label one grid instead
+  of both; dense demo charts (`scales/grids` page) hide inner labels.
+* **Antenna Z(f) table** reformatted into five compact numeric columns
+  (`f, Re Z, Im Z, |Γ|, VSWR`) with alternating rows instead of long complex
+  literals that collided.
+* **Schematics**: cross-section `h` labels are clamped inside the component;
+  stub labels sit beside the stub line; the matching-network frequency label is
+  no longer clipped.
 
 ## Decisions
 

@@ -114,9 +114,26 @@ public class SmithCurveBuilder implements NTxNodeBuilder {
             float fs = (float) ChartProps.dbl(rc, "label-size", style.scalePx);
             int step = Math.max(1, every > 0 ? every : Math.max(1, data.gammas.size() / 5));
             String unit = ChartProps.string(rc, "freq-unit", "auto");
+            java.util.List<double[]> placed = new java.util.ArrayList<>();
+            int k = 0;
             for (int i = 0; i < data.gammas.size(); i += step) {
                 String label = fmtFreq(data.freqs.get(i), unit);
-                p.drawTextAt(data.gammas.get(i), label, 4, -3, "left", lc, fs);
+                Complex gp = data.gammas.get(i);
+                double sx = p.transform().localX(gp.re());
+                double sy = p.transform().localY(gp.im());
+                boolean clash = false;
+                for (double[] q : placed) {
+                    if (Math.hypot(sx - q[0], sy - q[1]) < fs * 5.5) {
+                        clash = true;
+                        break;
+                    }
+                }
+                if (clash) {
+                    continue;
+                }
+                placed.add(new double[]{sx, sy});
+                double dy = (k++ % 2 == 0) ? -fs * 0.45 : fs * 1.1;
+                p.drawTextAt(gp, label, 4, dy, "left", lc, fs);
             }
         }
         String reg = ChartProps.string(rc, "register", rc.node().name());

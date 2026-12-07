@@ -73,7 +73,7 @@ public class LinkBudgetBuilder implements NTxNodeBuilder {
             g.fillRect(b.minX(), b.minY(), b.widthX(), b.widthY());
         }
         String title = ChartProps.string(rc, "title", "Link budget");
-        int fs = (int) Math.max(8, ChartProps.fontSize(rc, 11));
+        int fs = (int) Math.max(10, ChartProps.fontSize(rc, 11));
         double x = b.minX() + 10;
         double y = b.minY() + fs + 4;
         g.setFont(new Font("SansSerif", Font.BOLD, (int) (fs * 1.1)));
@@ -92,7 +92,7 @@ public class LinkBudgetBuilder implements NTxNodeBuilder {
                 {"Receiver sensitivity", fmt(sensitivity) + " dBm"},
                 {"Margin", fmt(margin) + " dB (" + (margin >= required ? "OK" : "LOW") + ")"}
         };
-        g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(8, fs - 2)));
+        g.setFont(new Font("SansSerif", Font.PLAIN, (int) Math.max(9.5, fs - 2)));
         for (String[] row : rows) {
             g.setPaint(muted);
             g.drawString(row[0], x, y);
@@ -115,7 +115,7 @@ public class LinkBudgetBuilder implements NTxNodeBuilder {
         g.setPaint(margin >= required ? good : bad);
         g.fillRect((float) bx, (float) by, (float) (bw * frac), (float) fs * 0.75f);
         g.setPaint(text);
-        g.setFont(new Font("SansSerif", Font.PLAIN, Math.max(7, fs - 3)));
+        g.setFont(new Font("SansSerif", Font.PLAIN, (int) Math.max(9.5, fs - 2)));
         g.drawString("required " + fmt(required) + " dB", bx, by - 3);
 
         NTxRenderDump dump = rc.renderDump().orNull();
