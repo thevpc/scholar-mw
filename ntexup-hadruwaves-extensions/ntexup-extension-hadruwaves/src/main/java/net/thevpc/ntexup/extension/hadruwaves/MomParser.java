@@ -95,6 +95,9 @@ public class MomParser {
         if (moMSolverQueryInfo.domainPadding != null) {
             domain = domain.pad(moMSolverQueryInfo.domainPadding.xwidth(), moMSolverQueryInfo.domainPadding.ywidth());
         }
+        if (moMSolverQueryInfo.extension != null) {
+            domain = moMSolverQueryInfo.extension.cover(domain);
+        }
         str.setDomain(domain);
         str.setSources(moMSolverQueryInfo.sources);
         if (moMSolverQueryInfo.projectType != null) {
@@ -119,6 +122,9 @@ public class MomParser {
             str.setTestFunctions(moMSolverQueryInfo.basisFunctions);
         } else {
             HGeometry geometry = parseDefaultGeometry(args, scene3D, sceneSize, scenePosition);
+            if (geometry != null && moMSolverQueryInfo.extension != null) {
+                geometry = moMSolverQueryInfo.extension.apply(geometry, false);
+            }
             if (geometry != null) {
                 str.setTestFunctions(TestFunctionsFactory.createRWG(geometry, new MeshTriangulationOptions().setMaxEdgeLength(
                         Maths.C/str.getFrequency()/10
@@ -148,6 +154,13 @@ public class MomParser {
         if (moMSolverQueryInfo.deembed != null) {
             str.getHintsManager().setHint("deembed", moMSolverQueryInfo.deembed);
         }
+        if (moMSolverQueryInfo.extension != null) {
+            // S11 is moved back from the gap of the longer line to the deck's own port plane
+            str.getHintsManager().setHint("deembedShift", moMSolverQueryInfo.extension.length);
+            if ("none".equals(moMSolverQueryInfo.deembed)) {
+                context.log(NMsg.ofC("port extension with port-deembed:none: the raw delta-gap impedance is at the extended port, not the deck's port plane").asWarning());
+            }
+        }
         if (moMSolverQueryInfo.deembedSurfaceWave != null) {
             str.getHintsManager().setHint("deembedSurfaceWave", moMSolverQueryInfo.deembedSurfaceWave);
         }
@@ -167,12 +180,26 @@ public class MomParser {
     private static MoMSolverQueryInfo parseMoMSolverQuery(NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition) {
         MoMSolverQueryInfo query = new MoMSolverQueryInfo();
         NTxResolutionContext context = args.scopedContext();
+        // the port extension changes the geometry that basis-functions and sources resolve, so it is
+        // read before them whatever the argument order
+        for (NTxFunctionArg arg : args.args()) {
+            NElement a = arg.eval();
+            if (a.isNamedPair() && "port".equals(NTxUtils.uid(a.asNamedPair().get().key().asStringValue().orElse("")))) {
+                parsePort(args.scopedContext().evalExpression(a.asNamedPair().get().value()).get(), context, query);
+            }
+        }
+        if (query.portExtension > 0) {
+            query.extension = PortExtension.of(args, scene3D, sceneSize, scenePosition, query.portExtension);
+        }
         for (NTxFunctionArg arg : args.args()) {
             NElement a = arg.eval();
             if (a.isNamedPair()) {
                 NPairElement p = a.asNamedPair().get();
                 NElement pv = args.scopedContext().evalExpression(p.value()).get();
                 switch (NTxUtils.uid(p.key().asStringValue().orElse(""))) {
+                    case "port": {
+                        break; // read above
+                    }
                     case "geometry": {
                         query.geometry = context.evalExpression(pv).flatMap(NElement::asStringValue).orNull();
                         break;
@@ -198,16 +225,16 @@ public class MomParser {
                     }
                     case "test-functions":
                     case "test": {
-                        query.testFunctions = parseTestFunctions(pv, args, scene3D, sceneSize, scenePosition);
+                        query.testFunctions = parseTestFunctions(pv, args, scene3D, sceneSize, scenePosition, query.extension);
                         break;
                     }
                     case "basis-functions":
                     case "basis": {
-                        query.basisFunctions = parseTestFunctions(pv, args, scene3D, sceneSize, scenePosition);
+                        query.basisFunctions = parseTestFunctions(pv, args, scene3D, sceneSize, scenePosition, query.extension);
                         break;
                     }
                     case "sources": {
-                        NOptional<Sources> s = SourceFactory.parseSources(pv, geometryResolver(args, scene3D, sceneSize, scenePosition));
+                        NOptional<Sources> s = SourceFactory.parseSources(pv, geometryResolver(args, scene3D, sceneSize, scenePosition, query.extension));
                         if (!s.isPresent()) {
                             context.log(NMsg.ofC("missing 'sources'").asError());
                         } else {
@@ -314,21 +341,85 @@ public class MomParser {
         return query;
     }
 
-    private static TestFunctions parseTestFunctions(NElement value, NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition) {
+    private static TestFunctions parseTestFunctions(NElement value, NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition, PortExtension ext) {
         Function<NElement, NElement> evaluator = x -> args.scopedContext().evalExpression(x).orElse(x);
-        return TestFunctionsFactory.parseTestFunctions(value, evaluator, geometryResolver(args, scene3D, sceneSize, scenePosition)).orDefault();
+        return TestFunctionsFactory.parseTestFunctions(value, evaluator, geometryResolver(args, scene3D, sceneSize, scenePosition, ext)).orDefault();
     }
 
-    private static Function<NElement, HGeometry> geometryResolver(NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition) {
+    private static Function<NElement, HGeometry> geometryResolver(NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition, PortExtension ext) {
         return new Function<NElement, HGeometry>() {
             @Override
             public HGeometry apply(NElement element) {
                 if (element == null) {
-                    return parseDefaultGeometry(args, scene3D, sceneSize, scenePosition);
+                    HGeometry g = parseDefaultGeometry(args, scene3D, sceneSize, scenePosition);
+                    return ext == null ? g : ext.apply(g, false);
                 }
-                return parsePlanarGeometryByName(element, args, scene3D, sceneSize, scenePosition);
+                HGeometry g = parsePlanarGeometryByName(element, args, scene3D, sceneSize, scenePosition);
+                if (ext == null || g == null) {
+                    return g;
+                }
+                return ext.apply(g, isSourceName(element, args, scene3D));
             }
         };
+    }
+
+    /** true when every scene node of that name is a source node. */
+    private static boolean isSourceName(NElement element, NTxFunctionCallContext args, NTxNode scene3D) {
+        String v = args.scopedContext().evalExpression(element).flatMap(NElement::asStringValue).orElse("");
+        boolean any = false;
+        for (NTxNode child : scene3D.children()) {
+            if (NTxMwSimulationUtils.isSimulationNode(child, v)) {
+                if (!NTxMwSimulationUtils.isSimulationNode(child, "source")) {
+                    return false;
+                }
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    /**
+     * port:{deembed:30mm} (the length option shared with the SCUFF-EM and OpenEMS bridges; extension: is a
+     * synonym) and port:{deembed:lsq|legacy|none} (the method, as the top-level port-deembed).
+     */
+    private static void parsePort(NElement port, NTxResolutionContext context, MoMSolverQueryInfo query) {
+        if (!port.isAnyObject()) {
+            context.log(NMsg.ofC("'port' expects an object, as in port:{deembed:30mm}").asError());
+            return;
+        }
+        for (NElement c : port.asObject().get().children()) {
+            if (!c.isNamedPair()) {
+                continue;
+            }
+            NPairElement p = c.asNamedPair().get();
+            String key = NTxUtils.uid(p.key().asStringValue().orElse(""));
+            NElement v = context.evalExpression(p.value()).orElse(p.value());
+            switch (key) {
+                case "deembed":
+                case "extension": {
+                    NOptional<Double> len = v.isAnyString() ? NOptional.ofNamedEmpty("length") : NTxNumberUtils.toMeter(v);
+                    if (len.isPresent()) {
+                        double m = len.get();
+                        if (!(m >= 0) || !Double.isFinite(m)) {
+                            context.log(NMsg.ofC("invalid port %s %s, expected a length such as 30mm", key, v).asError());
+                        } else {
+                            query.portExtension = m;
+                        }
+                    } else {
+                        String s = v.asStringValue().orElse("").trim().toLowerCase();
+                        if (key.equals("deembed") && (s.equals("lsq") || s.equals("legacy") || s.equals("none"))) {
+                            query.deembed = s;
+                        } else {
+                            context.log(NMsg.ofC("invalid port %s %s, expected a length such as 30mm%s", key, v,
+                                    key.equals("deembed") ? " or lsq|legacy|none" : "").asError());
+                        }
+                    }
+                    break;
+                }
+                default:
+                    context.log(NMsg.ofC("unknown port option '%s' (expected deembed or extension)", key).asWarning());
+            }
+        }
     }
 
     private static HGeometry parsePlanarGeometry(NTxNode node, NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition) {
@@ -673,5 +764,115 @@ public class MomParser {
         String green;
         String deembed;
         String deembedSurfaceWave;
+        double portExtension;
+        PortExtension extension;
+    }
+
+    /**
+     * Port extension: the feed line is drawn {@code length} longer beyond the source, the source moves to
+     * the new end, and the de-embedder refers S11 back to the original source plane (hint deembedShift).
+     * The substrate and ground are infinite in the layered MoM, so the extra line only gives the port wave
+     * fit enough uniform line; the physical structure and the reference plane are unchanged.
+     */
+    static final class PortExtension {
+        final double length;
+        final Domain source;
+        final Domain line;    // the added strip
+        final double dx, dy;  // the source's move
+
+        private PortExtension(double length, Domain source, Domain line, double dx, double dy) {
+            this.length = length;
+            this.source = source;
+            this.line = line;
+            this.dx = dx;
+            this.dy = dy;
+        }
+
+        static PortExtension of(NTxFunctionCallContext args, NTxNode scene3D, NTxNumberElement3 sceneSize, NTxNumberElement3 scenePosition, double length) {
+            List<HGeometry> srcs = new ArrayList<>();
+            List<HGeometry> ants = new ArrayList<>();
+            for (NTxNode child : scene3D.children()) {
+                boolean isSrc = NTxMwSimulationUtils.isSimulationNode(child, "source");
+                boolean isAnt = NTxMwSimulationUtils.isSimulationNode(child, "antenna");
+                if (isSrc || isAnt) {
+                    HGeometry g = parsePlanarGeometry(child, args, scene3D, sceneSize, scenePosition);
+                    if (g != null) {
+                        (isSrc ? srcs : ants).add(g);
+                    }
+                }
+            }
+            if (srcs.size() != 1 || ants.isEmpty()) {
+                args.log(NMsg.ofC("port extension needs exactly one source and an antenna geometry (found %s sources); ignored", srcs.size()).asError());
+                return null;
+            }
+            return of(srcs.get(0).getDomain(), ants, length, args);
+        }
+
+        /** The open side of the source box: no metal just beyond it, metal just beyond the opposite side. */
+        static PortExtension of(Domain s, List<HGeometry> antenna, double length, NTxFunctionCallContext logTo) {
+            double cx = (s.xmin() + s.xmax()) / 2, cy = (s.ymin() + s.ymax()) / 2;
+            double e = 1e-3 * Math.min(s.xwidth(), s.ywidth());
+            double[][] sides = {
+                    {cx, s.ymin() - e, cx, s.ymax() + e, 0, -1},
+                    {cx, s.ymax() + e, cx, s.ymin() - e, 0, 1},
+                    {s.xmin() - e, cy, s.xmax() + e, cy, -1, 0},
+                    {s.xmax() + e, cy, s.xmin() - e, cy, 1, 0}};
+            PortExtension found = null;
+            int n = 0;
+            for (double[] d : sides) {
+                if (!contains(antenna, d[0], d[1]) && contains(antenna, d[2], d[3])) {
+                    double ux = d[4], uy = d[5];
+                    Domain line = uy < 0 ? Domain.ofBounds(s.xmin(), s.xmax(), s.ymin() - length, s.ymin())
+                            : uy > 0 ? Domain.ofBounds(s.xmin(), s.xmax(), s.ymax(), s.ymax() + length)
+                            : ux < 0 ? Domain.ofBounds(s.xmin() - length, s.xmin(), s.ymin(), s.ymax())
+                            : Domain.ofBounds(s.xmax(), s.xmax() + length, s.ymin(), s.ymax());
+                    found = new PortExtension(length, s, line, ux * length, uy * length);
+                    n++;
+                }
+            }
+            if (n != 1) {
+                if (logTo != null) {
+                    logTo.log(NMsg.ofC("port extension: the source box %s is not at the open end of a line (%s candidate sides); ignored", s, n).asError());
+                }
+                return null;
+            }
+            return found;
+        }
+
+        private static boolean contains(List<HGeometry> gs, double x, double y) {
+            for (HGeometry g : gs) {
+                if (g.contains(x, y)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** the source moved out to the end of the extension, or the conductor with the extension added */
+        HGeometry apply(HGeometry g, boolean isSource) {
+            if (isSource) {
+                Domain d = g.getDomain();
+                return box(d.xmin() + dx, d.xmax() + dx, d.ymin() + dy, d.ymax() + dy);
+            }
+            double cx = (source.xmin() + source.xmax()) / 2, cy = (source.ymin() + source.ymax()) / 2;
+            if (!g.contains(cx, cy)) {
+                return g; // a conductor that does not carry the port
+            }
+            return g.addGeometry(box(line.xmin(), line.xmax(), line.ymin(), line.ymax()));
+        }
+
+        Domain cover(Domain d) {
+            return Domain.ofBounds(Math.min(d.xmin(), line.xmin()), Math.max(d.xmax(), line.xmax()),
+                    Math.min(d.ymin(), line.ymin()), Math.max(d.ymax(), line.ymax()));
+        }
+
+        private static HGeometry box(double x0, double x1, double y0, double y1) {
+            List<HPoint> pts = new ArrayList<>();
+            pts.add(new HPoint(x0, y0));
+            pts.add(new HPoint(x1, y0));
+            pts.add(new HPoint(x1, y1));
+            pts.add(new HPoint(x0, y1));
+            return new DefaultHPolygon(pts);
+        }
     }
 }

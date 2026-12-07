@@ -355,7 +355,7 @@ public class RWGTransmissionLineDeembedder {
             return null;
         }
 
-        Complex gammaV = Iminus.div(Iplus).mul(-1.0);
+        Complex gammaV = shiftReference(str, Iminus.div(Iplus).mul(-1.0), 0, beta);
 
         if (gammaV.absDouble() > 0.999) {
             gammaV = gammaV.div(gammaV.absDouble()).mul(0.999);
@@ -407,6 +407,33 @@ public class RWGTransmissionLineDeembedder {
         }
         Collections.reverse(selected);
         return selected;
+    }
+
+    /**
+     * Hint "deembedShift" (m): the port line was drawn this much longer than the modelled structure's
+     * own port (a port extension, so that the wave fit has enough uniform line), and the source moved
+     * out with it. The reflection coefficient found at the gap is moved back towards the structure by
+     * the same length, Gamma e^{2 (alpha + j beta) shift}, so S11 stays referred to the unextended port
+     * plane. 0 or absent: no shift.
+     */
+    static double referenceShift(MomStructure str) {
+        Object h = str.getHintsManager() != null ? str.getHintsManager().getHint("deembedShift") : null;
+        if (h == null) {
+            return 0;
+        }
+        double d = h instanceof Number ? ((Number) h).doubleValue() : Double.parseDouble(String.valueOf(h).trim());
+        return Double.isFinite(d) ? d : 0;
+    }
+
+    static Complex shiftReference(MomStructure str, Complex gamma, double alpha, double beta) {
+        double d = referenceShift(str);
+        if (d == 0) {
+            return gamma;
+        }
+        Complex moved = gamma.mul(Complex.of(alpha, beta).mul(2 * d).exp());
+        str.log().log(NMsg.ofC("[DEEMBED] reference moved %.3f mm from the gap of the extended port line back to the deck's port plane: Gamma %s -> %s",
+                d * 1e3, gamma, moved));
+        return moved;
     }
 
     /**
@@ -546,7 +573,7 @@ public class RWGTransmissionLineDeembedder {
         Object[] fit = fitWaves(alpha, beta, sw, ss, is);
         Complex a = (Complex) fit[0], b = (Complex) fit[1];
         double res = (Double) fit[2];
-        Complex gamma = b.div(a).neg();
+        Complex gamma = shiftReference(str, b.div(a).neg(), alpha, beta);
         Complex zin = Z0.mul(Complex.ONE.plus(gamma)).div(Complex.ONE.minus(gamma));
         str.log().log(NMsg.ofC("[DEEMBED LSQ] f=%.3fGHz: window %.2f..%.2f mm from the gap (line uniform to %.2f mm), %s, beta/k0=%.4f (epsEff %.4f), alpha=%.3f Np/m, fit residual %.2e, S11=%.2f dB, Zin=%s",
                 str.getFrequency() / 1e9, s0 * 1e3, s1 * 1e3, sEnd * 1e3, sw == null ? "2 waves" : "4 waves (line + TM0 surface wave)",
