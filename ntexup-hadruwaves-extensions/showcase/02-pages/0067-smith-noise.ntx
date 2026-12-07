@@ -1,0 +1,15 @@
+agenda-slide(title:"Amplifier design — constant noise circles"){
+    body{
+        grid((1,1)){
+            styles:{
+                "*": {margin:1.0}
+            }
+            smith-chart(size:(100,100), mode:"z", grid:"standard",
+                title:"Noise circles", outer-scales:"wtg", font-size:9) {
+                smith-noise-circles(fmin:1.2, rn:0.10, gamma-opt:"0.30+j0.10",
+                    nf:"1.5,2.0,2.5", width:1.8)
+                smith-point(gamma:"0.30+j0.10", label:"Γ_opt", marker:"diamond")
+            }
+        }
+    }
+}

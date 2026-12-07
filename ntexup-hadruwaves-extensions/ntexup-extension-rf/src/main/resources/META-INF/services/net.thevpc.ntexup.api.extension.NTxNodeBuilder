@@ -18,3 +18,4 @@ net.thevpc.ntexup.extension.rf.SParameterPlotBuilder
 net.thevpc.ntexup.extension.rf.HadruwavesSmithBuilder
 net.thevpc.ntexup.extension.rf.SmithStabilityCirclesBuilder
 net.thevpc.ntexup.extension.rf.SmithGainCirclesBuilder
+net.thevpc.ntexup.extension.rf.SmithNoiseCirclesBuilder
