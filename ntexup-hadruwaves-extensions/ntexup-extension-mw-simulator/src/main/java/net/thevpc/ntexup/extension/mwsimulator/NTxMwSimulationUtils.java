@@ -111,6 +111,17 @@ public class NTxMwSimulationUtils {
         }
     }
 
+    /**
+     * A comma-separated list of plan names: only these plans run, every other plan is
+     * handled as in dry-run mode. Lets a deck with heavy solvers be rendered with its
+     * cheap ones only.
+     * <p>
+     * Set by system property {@code ntexup.simulation.only=<names>}
+     * or environment variable {@code NTEXUP_SIMULATION_ONLY=<names>}.
+     */
+    public static final String ONLY_PROPERTY = "ntexup.simulation.only";
+    public static final String ONLY_ENV = "NTEXUP_SIMULATION_ONLY";
+
     public static boolean isSimulationDryRun() {
         String v = System.getProperty(DRY_RUN_PROPERTY);
         if (v == null) {
@@ -121,6 +132,141 @@ public class NTxMwSimulationUtils {
         }
         v = v.trim();
         return v.isEmpty() || "true".equalsIgnoreCase(v) || "yes".equalsIgnoreCase(v) || "1".equals(v);
+    }
+
+    public static boolean isSimulationDryRun(String planName) {
+        if (isSimulationDryRun()) {
+            return true;
+        }
+        String only = System.getProperty(ONLY_PROPERTY);
+        if (NBlankable.isBlank(only)) {
+            only = System.getenv(ONLY_ENV);
+        }
+        if (NBlankable.isBlank(only)) {
+            return false;
+        }
+        String name = planName == null ? "" : planName.trim();
+        for (String s : only.split(",")) {
+            if (s.trim().equals(name)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The deck folder: the rendered folder, or the folder of the rendered .ntx file.
+     */
+    private static java.nio.file.Path deckDir(NTxRendererContext ctx) {
+        if (ctx == null || ctx.document() == null || ctx.document().source() == null || !ctx.document().source().path().isPresent()) {
+            return null;
+        }
+        net.thevpc.nuts.io.NPath source = ctx.document().source().path().get();
+        return (source.isRegularFile() ? source.parent() : source).toPath().orNull();
+    }
+
+    private static String sha256Hex(byte[] bytes) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(bytes)) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    private static String jsonString(String s) {
+        if (s == null) {
+            return "null";
+        }
+        StringBuilder sb = new StringBuilder("\"");
+        for (char c : s.toCharArray()) {
+            switch (c) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.append('"').toString();
+    }
+
+    /**
+     * Writes {@code <deck dir>/target/run-records/<planName>.record.json}: the plan hash (inputs,
+     * code and image), the status, the failures, a digest of every kept native input file
+     * ({@link #keepSolverInputs}) and of the result data that feeds the figures, the latter kept
+     * beside it as {@code <planName>.results.txt}. A plan that did not run gets a record too, with
+     * status "not-run" and no results, so a claim that rests on it shows as unsupported.
+     */
+    static void writeRunRecord(NTxRendererContext ctx, String planName, NTxSimulationPlan plan, String status,
+                               List<String> failures, List<NTxSimulationResult> results) {
+        if (planName == null || planName.trim().isEmpty()) {
+            return;
+        }
+        java.nio.file.Path deck = deckDir(ctx);
+        if (deck == null) {
+            return;
+        }
+        String name = planName.trim();
+        try {
+            java.nio.file.Path dir = deck.resolve("target").resolve("run-records");
+            java.nio.file.Files.createDirectories(dir);
+            StringBuilder json = new StringBuilder("{\n");
+            json.append("  \"plan\": ").append(jsonString(name)).append(",\n");
+            json.append("  \"planClass\": ").append(jsonString(plan.getClass().getSimpleName())).append(",\n");
+            json.append("  \"planHash\": ").append(jsonString(plan.hash())).append(",\n");
+            json.append("  \"status\": ").append(jsonString(status)).append(",\n");
+            json.append("  \"finished\": ").append(jsonString(java.time.Instant.now().toString())).append(",\n");
+            json.append("  \"failures\": [");
+            if (failures != null) {
+                for (int i = 0; i < failures.size(); i++) {
+                    json.append(i == 0 ? "" : ", ").append(jsonString(failures.get(i)));
+                }
+            }
+            json.append("],\n");
+            java.nio.file.Path resultsFile = dir.resolve(name + ".results.txt");
+            if (results != null) {
+                StringBuilder data = new StringBuilder();
+                for (NTxSimulationResult res : results) {
+                    NElement e = res.toPlotElement();
+                    data.append(res.name()).append('\n').append(e == null ? "" : e.toString()).append('\n');
+                }
+                byte[] bytes = data.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                java.nio.file.Files.write(resultsFile, bytes);
+                json.append("  \"results\": {\"file\": ").append(jsonString(resultsFile.getFileName().toString()))
+                        .append(", \"sha256\": ").append(jsonString(sha256Hex(bytes))).append("},\n");
+            } else {
+                java.nio.file.Files.deleteIfExists(resultsFile);
+                json.append("  \"results\": null,\n");
+            }
+            json.append("  \"nativeInputs\": {");
+            java.nio.file.Path inputs = deck.resolve("target").resolve("solver-inputs").resolve(name);
+            if (results != null && java.nio.file.Files.isDirectory(inputs)) {
+                List<java.nio.file.Path> files = new ArrayList<>();
+                try (java.util.stream.Stream<java.nio.file.Path> s = java.nio.file.Files.walk(inputs)) {
+                    s.filter(java.nio.file.Files::isRegularFile).sorted().forEach(files::add);
+                }
+                for (int i = 0; i < files.size(); i++) {
+                    java.nio.file.Path f = files.get(i);
+                    json.append(i == 0 ? "\n    " : ",\n    ").append(jsonString(inputs.relativize(f).toString()))
+                            .append(": ").append(jsonString(sha256Hex(java.nio.file.Files.readAllBytes(f))));
+                }
+                json.append(files.isEmpty() ? "" : "\n  ");
+            }
+            json.append("}\n}\n");
+            java.nio.file.Files.write(dir.resolve(name + ".record.json"), json.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            ctx.log(NMsg.ofC("[%s] could not write run record: %s", name, ex.toString()).asWarning());
+        }
     }
 
     private static synchronized void logPlanHash(NTxRendererContext rendererContext, String planName, NTxSimulationPlan plan) {
@@ -353,8 +499,9 @@ public class NTxMwSimulationUtils {
         plan.compile();
         final String effectivePlanName = planName;
         logPlanHash(rendererContext, planName, plan);
-        NTxSimulationRunningProcess r = isSimulationDryRun() ? t.add(() -> {
+        NTxSimulationRunningProcess r = isSimulationDryRun(planName) ? t.add(() -> {
             publishSolverStatus(rendererContext, effectivePlanName, Collections.singletonList("dry-run"));
+            writeRunRecord(rendererContext, effectivePlanName, plan, "not-run", Collections.singletonList("dry-run"), null);
             return new NTxSimulationResultsImpl(new ArrayList<>());
         }, plan) : t.add(() -> {
             NTxChronometer ch = NTxChronometer.of();
@@ -400,6 +547,7 @@ public class NTxMwSimulationUtils {
                 item.afterAll();
             }
             publishSolverStatus(rendererContext, effectivePlanName, anyError ? failedActions : null);
+            writeRunRecord(rendererContext, effectivePlanName, plan, anyError ? "failed" : "ok", failedActions, allResults);
             if (anyError) {
                 for (NTxSolverListener solverListener : solverListeners) {
                     solverListener.onFinish(rendererContext, plan, true, null);

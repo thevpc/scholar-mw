@@ -180,7 +180,10 @@ public class NTxDockerProvisioner {
         args.add("--memory-swap=" + memory);
         args.add("--cpus=" + cpuLimit(cost));
         args.add("-v");
-        args.add(hostWorkDir.toAbsolute().toString() + ":" + containerWorkDir);
+        // :z relabels the work folder for container access: on an SELinux host a plain bind
+        // mount is unreadable inside the container (gmsh "Unable to open file", qucsator
+        // waiting on stdin); elsewhere the option has no effect
+        args.add(hostWorkDir.toAbsolute().toString() + ":" + containerWorkDir + ":z");
         args.add("-w");
         args.add(containerWorkDir);
         List<String> tail = command;
