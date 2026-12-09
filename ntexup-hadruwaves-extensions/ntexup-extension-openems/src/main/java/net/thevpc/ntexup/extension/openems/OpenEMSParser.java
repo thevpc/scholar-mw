@@ -270,11 +270,11 @@ public class OpenEMSParser {
             NElement v = context.evalExpression(p.value()).orElse(p.value());
             switch (key) {
                 case "refinement": {
-                    info.meshRefinement = Math.max(1, v.asIntValue().orElse(info.meshRefinement));
+                    info.meshRefinement = meshWholeNumber(v, key);
                     break;
                 }
                 case "substrate-cells": {
-                    info.meshSubstrateCells = Math.max(1, v.asIntValue().orElse(info.meshSubstrateCells));
+                    info.meshSubstrateCells = meshWholeNumber(v, key);
                     break;
                 }
                 case "max-cell-x": {
@@ -496,6 +496,19 @@ public class OpenEMSParser {
             sb.append("        </Primitives>\n");
             sb.append("      </ProbeBox>\n\n");
         }
+    }
+
+    /**
+     * refinement and substrate-cells subdivide grid intervals, so they must be whole numbers >= 1. A value
+     * such as 1.5 used to fail the integer read silently and fall back to the default (refinement 3).
+     */
+    static int meshWholeNumber(NElement value, String key) {
+        Double d = value == null ? null : value.asDoubleValue().orNull();
+        if (d == null || d < 1 || d != Math.rint(d) || d > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("OpenEMS: mesh option '" + key + "' expects a whole number >= 1, got " + value
+                    + ("refinement".equals(key) ? " (for a non-integer refinement, divide max-cell-x/y/z instead)" : ""));
+        }
+        return (int) Math.round(d);
     }
 
     private static double meshLengthMm(NElement value, String key) {
