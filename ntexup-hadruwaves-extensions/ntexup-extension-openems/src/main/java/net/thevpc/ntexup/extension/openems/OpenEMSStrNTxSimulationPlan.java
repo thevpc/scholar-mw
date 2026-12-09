@@ -92,10 +92,20 @@ public class OpenEMSStrNTxSimulationPlan extends NTxSimulationPlanImpl {
             }
             if (modelInfo.xmlPath != null) {
                 NTxMwSimulationUtils.addDigestSource(d, modelInfo.xmlPath.getBytes(StandardCharsets.UTF_8));
+                // the file's contents, resolved as runSimulation() resolves it: with the path
+                // alone an edited XML reused the old run
+                NPath srcXml = NPath.of(modelInfo.xmlPath);
+                if (!srcXml.isAbsolute() && rendererContext != null && rendererContext.document() != null && rendererContext.document().source() != null && rendererContext.document().source().path().isPresent()) {
+                    srcXml = rendererContext.document().source().path().get().parent().resolve(srcXml);
+                }
+                if (srcXml.isRegularFile()) {
+                    NTxMwSimulationUtils.addDigestSource(d, srcXml.readBytes());
+                }
             }
             if (modelInfo.geometryId != null) {
                 NTxMwSimulationUtils.addDigestSource(d, modelInfo.geometryId.getBytes(StandardCharsets.UTF_8));
             }
+            NTxMwSimulationUtils.addCodeToDigest(d, OpenEMSProvisioner.DEFAULT_DOCKER_IMAGE, getClass());
         }
         for (NTxSolverRun item : items) {
             NTxMwSimulationUtils.addDigestSource(d, item.toElement().toString().getBytes(StandardCharsets.UTF_8));

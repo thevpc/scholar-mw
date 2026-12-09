@@ -236,12 +236,15 @@ public class ScuffEMStrNTxSimulationPlan extends NTxSimulationPlanImpl {
             if (modelInfo.geometryId != null) {
                 NTxMwSimulationUtils.addDigestSource(d, modelInfo.geometryId.getBytes(StandardCharsets.UTF_8));
             }
-            for (ScuffEMModelInfo.ScuffEMBox b : modelInfo.antennaBoxes) {
-                NTxMwSimulationUtils.addDigestSource(d, (b.x1 + "," + b.y1 + "," + b.x2 + "," + b.y2).getBytes(StandardCharsets.UTF_8));
+            // every box with its z extent: the substrate height sets the problem but only the
+            // antenna and source boxes' x and y were hashed
+            for (List<ScuffEMModelInfo.ScuffEMBox> boxes : Arrays.asList(modelInfo.groundBoxes, modelInfo.substrateBoxes, modelInfo.antennaBoxes, modelInfo.sourceBoxes)) {
+                for (ScuffEMModelInfo.ScuffEMBox b : boxes) {
+                    NTxMwSimulationUtils.addDigestSource(d, (b.type + ":" + b.x1 + "," + b.y1 + "," + b.z1 + "," + b.x2 + "," + b.y2 + "," + b.z2).getBytes(StandardCharsets.UTF_8));
+                }
             }
-            for (ScuffEMModelInfo.ScuffEMBox b : modelInfo.sourceBoxes) {
-                NTxMwSimulationUtils.addDigestSource(d, (b.x1 + "," + b.y1 + "," + b.x2 + "," + b.y2).getBytes(StandardCharsets.UTF_8));
-            }
+            NTxMwSimulationUtils.addCodeToDigest(d, modelInfo.dockerImage, getClass());
+            NTxMwSimulationUtils.addDigestSource(d, ("mode:" + modelInfo.mode).getBytes(StandardCharsets.UTF_8));
         }
         for (NTxSolverRun item : items) {
             NTxMwSimulationUtils.addDigestSource(d, item.toElement().toString().getBytes(StandardCharsets.UTF_8));

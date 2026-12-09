@@ -74,6 +74,10 @@ public class QucsStrNTxSimulationPlan extends NTxSimulationPlanImpl {
         NTxMwSimulationUtils.addDigestSource(d, "QucsSimulationPlan".getBytes(StandardCharsets.UTF_8));
         NTxMwSimulationUtils.addDigestSource(d, MicrostripCircuitModel.VERSION.getBytes(StandardCharsets.UTF_8));
         if (modelInfo != null) {
+            // the netlist qucsator receives, so every scene dimension (W, L, h, feed, transformer)
+            // reaches the hash; the geometry id alone let an edited scene reuse the old result
+            NTxMwSimulationUtils.addDigestSource(d, getCircuitModel().generateQucsNetlist(1e9, 2e9, 2).getBytes(StandardCharsets.UTF_8));
+            NTxMwSimulationUtils.addCodeToDigest(d, modelInfo.dockerImage, getClass(), MicrostripCircuitModel.class);
             NTxMwSimulationUtils.addDigestSource(d, String.valueOf(modelInfo.frequency).getBytes(StandardCharsets.UTF_8));
             NTxMwSimulationUtils.addDigestSource(d, String.valueOf(modelInfo.epsilonR).getBytes(StandardCharsets.UTF_8));
             NTxMwSimulationUtils.addDigestSource(d, String.valueOf(modelInfo.lossTangent).getBytes(StandardCharsets.UTF_8));

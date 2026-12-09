@@ -7,7 +7,7 @@ object T10_ScalaLambda {
     calc(1, 2, (x: Int, y: Int) => x + y);
   }
 
-  def calc(x: Int, y: Int, c: Calc) {
+  def calc(x: Int, y: Int, c: Calc) = {
     println(c.doit(x, y))
   }
 

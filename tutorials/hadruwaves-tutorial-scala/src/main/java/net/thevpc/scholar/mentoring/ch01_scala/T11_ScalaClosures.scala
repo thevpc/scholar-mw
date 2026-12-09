@@ -22,7 +22,7 @@ object T11_ScalaClosures {
     calc(1, 2, f);
   }
 
-  def calc(x: Int, y: Int, c: Calc) {
+  def calc(x: Int, y: Int, c: Calc) = {
     println(c.doit(x, y))
   }
 

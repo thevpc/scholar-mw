@@ -72,6 +72,45 @@ public class NTxMwSimulationUtils {
     public static final String HASH_LOG_PROPERTY = "ntexup.simulation.hash-log";
     public static final String HASH_LOG_ENV = "NTEXUP_SIMULATION_HASH_LOG";
 
+    private static final Map<String, String> CODE_DIGESTS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * SHA-256 of the jar that holds the given class, so that a solver library rebuilt
+     * under an unchanged version string still changes the plan hash. Falls back to the
+     * class name when the code is not loaded from a jar (an IDE build).
+     */
+    public static String codeDigest(Class<?> type) {
+        return CODE_DIGESTS.computeIfAbsent(type.getName(), n -> {
+            try {
+                java.nio.file.Path p = java.nio.file.Paths.get(type.getProtectionDomain().getCodeSource().getLocation().toURI());
+                if (java.nio.file.Files.isRegularFile(p)) {
+                    byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(p));
+                    StringBuilder sb = new StringBuilder();
+                    for (byte b : h) {
+                        sb.append(String.format("%02x", b));
+                    }
+                    return sb.toString();
+                }
+            } catch (Exception ex) {
+                // no readable jar: fall back below
+            }
+            return "unpackaged:" + n;
+        });
+    }
+
+    /**
+     * Adds the code that produces a plan's result to its hash: the jars of the given
+     * classes and, for solvers run in a container, the image name.
+     */
+    public static void addCodeToDigest(Object d, String dockerImage, Class<?>... types) {
+        for (Class<?> type : types) {
+            addDigestSource(d, ("code:" + codeDigest(type)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        if (dockerImage != null) {
+            addDigestSource(d, ("image:" + dockerImage).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
     public static boolean isSimulationDryRun() {
         String v = System.getProperty(DRY_RUN_PROPERTY);
         if (v == null) {

@@ -136,6 +136,9 @@ public class MoMStrNTxSimulationPlan extends NTxSimulationPlanImpl {
     public String computeHash() {
         NDigest d = NDigest.of();
         NTxMwSimulationUtils.addDigestSource(d, str.toElement().toString().getBytes(StandardCharsets.UTF_8));
+        // the solver code itself: hadruwaves, hadrumaths and this adapter are rebuilt locally
+        // under unchanged version strings
+        NTxMwSimulationUtils.addCodeToDigest(d, null, getClass(), MomStructure.class, net.thevpc.scholar.hadrumaths.Maths.class);
         for (NTxSolverRun item : items) {
             NTxMwSimulationUtils.addDigestSource(d, item.toElement().toString().getBytes(StandardCharsets.UTF_8));
         }

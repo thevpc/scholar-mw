@@ -425,7 +425,14 @@ public class FormalScalarProductOperator extends AbstractScalarProductOperator {
             sb.add("fallback", NElementHelper.elem(fallback));
         }
         sb.add("hermitian", NElementHelper.elem(isHermitian()));
-        sb.add("hash", NElementHelper.elem(Integer.toHexString(hashCode()).toUpperCase()));
+        // the registered helper pairs, not hashCode(): the helpers hash by identity, so a
+        // cache key built from toElement() changed on every run and never matched
+        List<String> helpers = new ArrayList<>();
+        for (ClassClassKey k : map.keySet()) {
+            helpers.add(k.toString());
+        }
+        Collections.sort(helpers);
+        sb.add("helpers", NElementHelper.elem(String.join(";", helpers)));
         return sb.build();
     }
 

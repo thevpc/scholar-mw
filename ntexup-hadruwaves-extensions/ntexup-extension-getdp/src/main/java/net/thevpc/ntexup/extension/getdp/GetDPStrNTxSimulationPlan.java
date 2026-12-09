@@ -17,6 +17,7 @@ import net.thevpc.ntexup.extension.mwsimulator.MicrostripCircuitModel;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -74,12 +75,17 @@ public class GetDPStrNTxSimulationPlan extends NTxSimulationPlanImpl {
                 if (modelInfo.geometryId != null) {
                 NTxMwSimulationUtils.addDigestSource(d, modelInfo.geometryId.getBytes(StandardCharsets.UTF_8));
             }
-            for (GetDPModelInfo.GetDPBox b : modelInfo.antennaBoxes) {
-                NTxMwSimulationUtils.addDigestSource(d, (b.x1 + "," + b.y1 + "," + b.x2 + "," + b.y2).getBytes(StandardCharsets.UTF_8));
+            // every box with its z extent: the substrate height sets the cross-sections but
+            // only the antenna and source boxes' x and y were hashed
+            for (List<GetDPModelInfo.GetDPBox> boxes : Arrays.asList(modelInfo.groundBoxes, modelInfo.substrateBoxes, modelInfo.antennaBoxes, modelInfo.sourceBoxes)) {
+                for (GetDPModelInfo.GetDPBox b : boxes) {
+                    NTxMwSimulationUtils.addDigestSource(d, (b.type + ":" + b.x1 + "," + b.y1 + "," + b.z1 + "," + b.x2 + "," + b.y2 + "," + b.z2).getBytes(StandardCharsets.UTF_8));
+                }
             }
-            for (GetDPModelInfo.GetDPBox b : modelInfo.sourceBoxes) {
-                NTxMwSimulationUtils.addDigestSource(d, (b.x1 + "," + b.y1 + "," + b.x2 + "," + b.y2).getBytes(StandardCharsets.UTF_8));
-            }
+            // the circuit model takes the patch, feed and transformer from the scene
+            NTxMwSimulationUtils.addDigestSource(d, getCircuitModel().generateQucsNetlist(1e9, 2e9, 2).getBytes(StandardCharsets.UTF_8));
+            NTxMwSimulationUtils.addCodeToDigest(d, modelInfo.dockerImage, getClass(), MicrostripCircuitModel.class);
+            NTxMwSimulationUtils.addDigestSource(d, ("mode:" + modelInfo.mode).getBytes(StandardCharsets.UTF_8));
         }
         for (NTxSolverRun item : items) {
             NTxMwSimulationUtils.addDigestSource(d, item.toElement().toString().getBytes(StandardCharsets.UTF_8));

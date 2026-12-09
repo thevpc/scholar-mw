@@ -62,6 +62,12 @@ public class AnalyticalStrNTxSimulationPlan extends NTxSimulationPlanImpl {
             if (modelInfo.geometryId != null) {
                 NTxMwSimulationUtils.addDigestSource(d, modelInfo.geometryId.getBytes(StandardCharsets.UTF_8));
             }
+            // the circuit the model evaluates, taken from the scene: the fields above missed the
+            // feed width, the patch length and the transformer
+            NTxMwSimulationUtils.addDigestSource(d, getCircuitModel().generateQucsNetlist(1e9, 2e9, 2).getBytes(StandardCharsets.UTF_8));
+            NTxMwSimulationUtils.addDigestSource(d, (modelInfo.length + "," + modelInfo.feedWidth + "," + modelInfo.resW + "," + modelInfo.resL
+                    + "," + modelInfo.feedLength + "," + modelInfo.insetDepth + "," + modelInfo.numElements + "," + modelInfo.isResonator).getBytes(StandardCharsets.UTF_8));
+            NTxMwSimulationUtils.addCodeToDigest(d, null, getClass(), net.thevpc.ntexup.extension.mwsimulator.MicrostripCircuitModel.class);
         }
         for (NTxSolverRun item : items) {
             NTxMwSimulationUtils.addDigestSource(d, item.toElement().toString().getBytes(StandardCharsets.UTF_8));

@@ -64,6 +64,7 @@ public class PalaceStrNTxSimulationPlan extends NTxSimulationPlanImpl {
             NTxMwSimulationUtils.addDigestSource(d, generateGeo().getBytes(StandardCharsets.UTF_8));
             NTxMwSimulationUtils.addDigestSource(d, generateConfig(sweepBand()).getBytes(StandardCharsets.UTF_8));
             NTxMwSimulationUtils.addDigestSource(d, String.valueOf(modelInfo.processes).getBytes(StandardCharsets.UTF_8));
+            NTxMwSimulationUtils.addCodeToDigest(d, PalaceProvisioner.GMSH_DOCKER_IMAGE + "," + PalaceProvisioner.PALACE_DOCKER_IMAGE, getClass());
             if (modelInfo.z0Ref != 50.0) {
                 // only when set: the other options already reach the hash through the .geo and the config
                 NTxMwSimulationUtils.addDigestSource(d, ("z0:" + modelInfo.z0Ref).getBytes(StandardCharsets.UTF_8));
