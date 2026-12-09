@@ -49,6 +49,60 @@ public class NTxMwSimulationUtils {
         return v.isEmpty() || "true".equalsIgnoreCase(v) || "yes".equalsIgnoreCase(v) || "1".equals(v);
     }
 
+    /**
+     * When enabled, every plan is compiled and hashed as usual but no solver
+     * runs: each plan resolves to an empty result set with the status
+     * "dry-run". Used to measure which plans a document edit invalidates
+     * without paying for the solves.
+     * <p>
+     * Enabled by system property {@code ntexup.simulation.dry-run=true}
+     * or environment variable {@code NTEXUP_SIMULATION_DRY_RUN=true}.
+     */
+    public static final String DRY_RUN_PROPERTY = "ntexup.simulation.dry-run";
+    public static final String DRY_RUN_ENV = "NTEXUP_SIMULATION_DRY_RUN";
+
+    /**
+     * When set to a file path, one tab-separated line per submitted plan is
+     * appended to it: plan name, plan class, plan hash. The plan id is random
+     * per render, so the name is the stable key across runs.
+     * <p>
+     * Set by system property {@code ntexup.simulation.hash-log=<path>}
+     * or environment variable {@code NTEXUP_SIMULATION_HASH_LOG=<path>}.
+     */
+    public static final String HASH_LOG_PROPERTY = "ntexup.simulation.hash-log";
+    public static final String HASH_LOG_ENV = "NTEXUP_SIMULATION_HASH_LOG";
+
+    public static boolean isSimulationDryRun() {
+        String v = System.getProperty(DRY_RUN_PROPERTY);
+        if (v == null) {
+            v = System.getenv(DRY_RUN_ENV);
+        }
+        if (v == null) {
+            return false;
+        }
+        v = v.trim();
+        return v.isEmpty() || "true".equalsIgnoreCase(v) || "yes".equalsIgnoreCase(v) || "1".equals(v);
+    }
+
+    private static synchronized void logPlanHash(NTxRendererContext rendererContext, String planName, NTxSimulationPlan plan) {
+        String name = NStringUtils.firstNonBlank(planName, plan.id());
+        rendererContext.log(NMsg.ofC("[%s][%s] plan hash %s", plan.getClass().getSimpleName(), name, plan.hash()));
+        String path = System.getProperty(HASH_LOG_PROPERTY);
+        if (NBlankable.isBlank(path)) {
+            path = System.getenv(HASH_LOG_ENV);
+        }
+        if (NBlankable.isBlank(path)) {
+            return;
+        }
+        String line = name + "\t" + plan.getClass().getSimpleName() + "\t" + plan.hash() + "\n";
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get(path.trim()), line.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException ex) {
+            rendererContext.log(NMsg.ofC("unable to write plan hash log %s : %s", path, ex).asError(ex));
+        }
+    }
+
     public static NOptional<NTxNumberElement3> findSceneSize(NTxNode scene3D, NTxResolutionContext context) {
         NOptional<NTxProp> sceneRealSizeP = scene3D.getProperty("real-size");
         if (!sceneRealSizeP.isPresent()) {
@@ -259,7 +313,11 @@ public class NTxMwSimulationUtils {
         NTxSimulationRunner t = rendererContext.engine().computeIfAbsent(NTxSimulationRunner.class.getName(), s -> new NTxSimulationRunner()).get();
         plan.compile();
         final String effectivePlanName = planName;
-        NTxSimulationRunningProcess r = t.add(() -> {
+        logPlanHash(rendererContext, planName, plan);
+        NTxSimulationRunningProcess r = isSimulationDryRun() ? t.add(() -> {
+            publishSolverStatus(rendererContext, effectivePlanName, Collections.singletonList("dry-run"));
+            return new NTxSimulationResultsImpl(new ArrayList<>());
+        }, plan) : t.add(() -> {
             NTxChronometer ch = NTxChronometer.of();
             NMsg prefix0 = NMsg.ofC("[%s][%s]", plan.getClass().getSimpleName(), plan.id());
             rendererContext.log(NMsg.ofC("%s start simulation", prefix0));
